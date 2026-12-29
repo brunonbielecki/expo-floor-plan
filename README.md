@@ -1,5 +1,9 @@
 # Expo Floor Plan – interactive trade show map for WordPress
 
+**[▶ Try it in your browser, no install / Wypróbuj bez instalacji](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/brunonbielecki/expo-floor-plan/main/demo/blueprint.json)**
+
+Made by Brunon Bielecki
+
 **Create your own booth plan for trade fairs, exhibitions and other events.** Plan the stands for your exhibitors, add your own hall drawing, set real booth sizes to scale and see it all in 3D. Have fun!
 
 **Polski:** Stwórz własny plan stoisk na targi, wystawy i inne wydarzenia. Zaplanuj miejsca dla wystawców, dodaj własny rysunek hali, ustaw rzeczywiste wymiary stoisk w skali i zobacz wszystko w 3D. Miłej zabawy!
