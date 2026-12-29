@@ -2,7 +2,7 @@
 
 **[▶ Try it in your browser, no install / Wypróbuj bez instalacji](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/brunonbielecki/expo-floor-plan/main/demo/blueprint.json)**
 
-Idea: Brunon Bielecki · code written with Claude · [brunonbielecki@gmail.com](mailto:brunonbielecki@gmail.com)
+**Idea: Brunon Bielecki · code written with Claude** · [brunonbielecki@gmail.com](mailto:brunonbielecki@gmail.com)
 
 **Create your own booth plan for trade fairs, exhibitions and other events.** Plan the stands for your exhibitors, add your own hall drawing, set real booth sizes to scale and see it all in 3D. Have fun!
 
@@ -45,7 +45,7 @@ Requires WordPress 5.8+ and PHP 7.4+.
 
 ## Status
 
-Version 1.16.1 has been checked in a test environment, not yet on a live WordPress site, so try it on a staging site first. Bug reports are welcome in Issues.
+Version 1.16.2 has been checked in a test environment, not yet on a live WordPress site, so try it on a staging site first. Bug reports are welcome in Issues.
 
 ## Support
 
