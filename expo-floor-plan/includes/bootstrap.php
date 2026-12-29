@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once BOOTH_PLAN_DIR . 'includes/class-booth-plan-data.php';
+require_once BOOTH_PLAN_DIR . 'includes/class-booth-plan-svg.php';
 require_once BOOTH_PLAN_DIR . 'includes/class-booth-plan-labels.php';
 require_once BOOTH_PLAN_DIR . 'includes/class-booth-plan-frontend.php';
 

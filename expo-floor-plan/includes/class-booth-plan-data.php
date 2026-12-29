@@ -25,18 +25,18 @@ class BoothPlan_Data {
 			BOOTH_PLAN_CPT,
 			array(
 				'labels'              => array(
-					'name'               => __( 'Hall plans', 'booth-plan' ),
-					'singular_name'      => __( 'Hall plan', 'booth-plan' ),
-					'menu_name'          => __( 'Hall plans', 'booth-plan' ),
-					'add_new'            => __( 'Add plan', 'booth-plan' ),
-					'add_new_item'       => __( 'Add new plan', 'booth-plan' ),
-					'edit_item'          => __( 'Edit plan', 'booth-plan' ),
-					'new_item'           => __( 'New plan', 'booth-plan' ),
-					'view_item'          => __( 'View plan', 'booth-plan' ),
-					'search_items'       => __( 'Search plans', 'booth-plan' ),
-					'not_found'          => __( 'No plans yet.', 'booth-plan' ),
-					'not_found_in_trash' => __( 'Trash is empty.', 'booth-plan' ),
-					'all_items'          => __( 'All plans', 'booth-plan' ),
+					'name'               => __( 'Hall plans', 'expo-floor-plan' ),
+					'singular_name'      => __( 'Hall plan', 'expo-floor-plan' ),
+					'menu_name'          => __( 'Hall plans', 'expo-floor-plan' ),
+					'add_new'            => __( 'Add plan', 'expo-floor-plan' ),
+					'add_new_item'       => __( 'Add new plan', 'expo-floor-plan' ),
+					'edit_item'          => __( 'Edit plan', 'expo-floor-plan' ),
+					'new_item'           => __( 'New plan', 'expo-floor-plan' ),
+					'view_item'          => __( 'View plan', 'expo-floor-plan' ),
+					'search_items'       => __( 'Search plans', 'expo-floor-plan' ),
+					'not_found'          => __( 'No plans yet.', 'expo-floor-plan' ),
+					'not_found_in_trash' => __( 'Trash is empty.', 'expo-floor-plan' ),
+					'all_items'          => __( 'All plans', 'expo-floor-plan' ),
 				),
 				'public'              => false,
 				'publicly_queryable'  => true,
@@ -53,7 +53,8 @@ class BoothPlan_Data {
 				'menu_position'       => 25,
 				'menu_icon'           => 'dashicons-grid-view',
 				'supports'            => array( 'title' ),
-				'capability_type'     => 'post',
+				// Editors and administrators only.
+				'capability_type'     => 'page',
 				'map_meta_cap'        => true,
 			)
 		);
@@ -455,16 +456,16 @@ class BoothPlan_Data {
 	 */
 	public static function font_stacks() {
 		return array(
-			'inherit'   => array( __( 'Same as the page (theme font)', 'booth-plan' ), '' ),
-			'system'    => array( __( 'System sans-serif', 'booth-plan' ), 'system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, sans-serif' ),
-			'humanist'  => array( __( 'Humanist', 'booth-plan' ), 'Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", source-sans-pro, sans-serif' ),
-			'geometric' => array( __( 'Geometric', 'booth-plan' ), 'Avenir, "Avenir Next", Montserrat, Corbel, "URW Gothic", source-sans-pro, sans-serif' ),
-			'rounded'   => array( __( 'Rounded', 'booth-plan' ), 'ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Comfortaa, Manjari, "Arial Rounded MT", "Arial Rounded MT Bold", Calibri, source-sans-pro, sans-serif' ),
-			'condensed' => array( __( 'Narrow', 'booth-plan' ), '"Arial Narrow", "Roboto Condensed", "Liberation Sans Narrow", "Helvetica Neue Condensed", "Nimbus Sans Narrow", sans-serif-condensed, sans-serif' ),
-			'slab'      => array( __( 'Slab serif', 'booth-plan' ), 'Rockwell, "Rockwell Nova", "Roboto Slab", "DejaVu Serif", "Sitka Small", serif' ),
-			'serif'     => array( __( 'Serif', 'booth-plan' ), 'Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif' ),
-			'mono'      => array( __( 'Technical (monospace)', 'booth-plan' ), 'ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, "DejaVu Sans Mono", monospace' ),
-			'custom'    => array( __( 'Custom (font name from the theme)', 'booth-plan' ), '' ),
+			'inherit'   => array( __( 'Same as the page (theme font)', 'expo-floor-plan' ), '' ),
+			'system'    => array( __( 'System sans-serif', 'expo-floor-plan' ), 'system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, sans-serif' ),
+			'humanist'  => array( __( 'Humanist', 'expo-floor-plan' ), 'Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", source-sans-pro, sans-serif' ),
+			'geometric' => array( __( 'Geometric', 'expo-floor-plan' ), 'Avenir, "Avenir Next", Montserrat, Corbel, "URW Gothic", source-sans-pro, sans-serif' ),
+			'rounded'   => array( __( 'Rounded', 'expo-floor-plan' ), 'ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Comfortaa, Manjari, "Arial Rounded MT", "Arial Rounded MT Bold", Calibri, source-sans-pro, sans-serif' ),
+			'condensed' => array( __( 'Narrow', 'expo-floor-plan' ), '"Arial Narrow", "Roboto Condensed", "Liberation Sans Narrow", "Helvetica Neue Condensed", "Nimbus Sans Narrow", sans-serif-condensed, sans-serif' ),
+			'slab'      => array( __( 'Slab serif', 'expo-floor-plan' ), 'Rockwell, "Rockwell Nova", "Roboto Slab", "DejaVu Serif", "Sitka Small", serif' ),
+			'serif'     => array( __( 'Serif', 'expo-floor-plan' ), 'Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif' ),
+			'mono'      => array( __( 'Technical (monospace)', 'expo-floor-plan' ), 'ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, "DejaVu Sans Mono", monospace' ),
+			'custom'    => array( __( 'Custom (font name from the theme)', 'expo-floor-plan' ), '' ),
 		);
 	}
 
@@ -602,6 +603,10 @@ class BoothPlan_Data {
 		}
 		if ( 'image/svg+xml' === get_post_mime_type( $id ) ) {
 			return (string) wp_get_attachment_url( $id );
+		}
+		// Images only: an ID of another file (PDF, archive) never reveals its address.
+		if ( ! wp_attachment_is_image( $id ) ) {
+			return '';
 		}
 		$src = wp_get_attachment_image_src( $id, $size );
 		if ( $src && ! empty( $src[0] ) ) {

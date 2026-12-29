@@ -19,7 +19,9 @@ class BoothPlan_Admin {
 		add_filter( 'manage_' . BOOTH_PLAN_CPT . '_posts_columns', array( __CLASS__, 'columns' ) );
 		add_action( 'manage_' . BOOTH_PLAN_CPT . '_posts_custom_column', array( __CLASS__, 'column' ), 10, 2 );
 
-		// SVG files (only for users with the unfiltered_html capability, i.e. administrators).
+		// SVG files (only for users with the unfiltered_html capability, i.e. administrators), cleaned on upload.
+		add_filter( 'wp_handle_upload_prefilter', array( __CLASS__, 'svg_clean' ) );
+		add_filter( 'wp_handle_sideload_prefilter', array( __CLASS__, 'svg_clean' ) );
 		add_filter( 'upload_mimes', array( __CLASS__, 'svg_mime' ) );
 		add_filter( 'wp_check_filetype_and_ext', array( __CLASS__, 'svg_check' ), 10, 4 );
 		add_filter( 'wp_prepare_attachment_for_js', array( __CLASS__, 'svg_js' ), 10, 2 );
@@ -30,9 +32,9 @@ class BoothPlan_Admin {
 	/* ------------------------------------------------------------------ */
 
 	public static function meta_boxes() {
-		add_meta_box( 'bplan_editor', __( 'Plan editor', 'booth-plan' ), array( __CLASS__, 'box_editor' ), BOOTH_PLAN_CPT, 'normal', 'high' );
-		add_meta_box( 'bplan_code', __( 'Code to embed on a page', 'booth-plan' ), array( __CLASS__, 'box_code' ), BOOTH_PLAN_CPT, 'side', 'high' );
-		add_meta_box( 'bplan_opts', __( 'Display settings', 'booth-plan' ), array( __CLASS__, 'box_opts' ), BOOTH_PLAN_CPT, 'side', 'default' );
+		add_meta_box( 'bplan_editor', __( 'Plan editor', 'expo-floor-plan' ), array( __CLASS__, 'box_editor' ), BOOTH_PLAN_CPT, 'normal', 'high' );
+		add_meta_box( 'bplan_code', __( 'Code to embed on a page', 'expo-floor-plan' ), array( __CLASS__, 'box_code' ), BOOTH_PLAN_CPT, 'side', 'high' );
+		add_meta_box( 'bplan_opts', __( 'Display settings', 'expo-floor-plan' ), array( __CLASS__, 'box_opts' ), BOOTH_PLAN_CPT, 'side', 'default' );
 	}
 
 	/**
@@ -55,44 +57,44 @@ class BoothPlan_Admin {
 	/** Alignment buttons: key => [label, icon paths]. Keys with “|” are separators. */
 	public static function align_buttons() {
 		return array(
-			'left'    => array( __( 'To the left edge', 'booth-plan' ), '<path d="M4 3v18"/><rect x="7" y="6" width="11" height="4" rx="1"/><rect x="7" y="14" width="7" height="4" rx="1"/>' ),
-			'hcenter' => array( __( 'Center horizontally (shared vertical axis)', 'booth-plan' ), '<path d="M12 3v18"/><rect x="6" y="6" width="12" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/>' ),
-			'right'   => array( __( 'To the right edge', 'booth-plan' ), '<path d="M20 3v18"/><rect x="6" y="6" width="11" height="4" rx="1"/><rect x="10" y="14" width="7" height="4" rx="1"/>' ),
+			'left'    => array( __( 'To the left edge', 'expo-floor-plan' ), '<path d="M4 3v18"/><rect x="7" y="6" width="11" height="4" rx="1"/><rect x="7" y="14" width="7" height="4" rx="1"/>' ),
+			'hcenter' => array( __( 'Center horizontally (shared vertical axis)', 'expo-floor-plan' ), '<path d="M12 3v18"/><rect x="6" y="6" width="12" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/>' ),
+			'right'   => array( __( 'To the right edge', 'expo-floor-plan' ), '<path d="M20 3v18"/><rect x="6" y="6" width="11" height="4" rx="1"/><rect x="10" y="14" width="7" height="4" rx="1"/>' ),
 			'|1'      => null,
-			'top'     => array( __( 'To the top edge', 'booth-plan' ), '<path d="M3 4h18"/><rect x="6" y="7" width="4" height="11" rx="1"/><rect x="14" y="7" width="4" height="7" rx="1"/>' ),
-			'vmiddle' => array( __( 'Center vertically (shared horizontal axis)', 'booth-plan' ), '<path d="M3 12h18"/><rect x="6" y="6" width="4" height="12" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/>' ),
-			'bottom'  => array( __( 'To the bottom edge', 'booth-plan' ), '<path d="M3 20h18"/><rect x="6" y="6" width="4" height="11" rx="1"/><rect x="14" y="10" width="4" height="7" rx="1"/>' ),
+			'top'     => array( __( 'To the top edge', 'expo-floor-plan' ), '<path d="M3 4h18"/><rect x="6" y="7" width="4" height="11" rx="1"/><rect x="14" y="7" width="4" height="7" rx="1"/>' ),
+			'vmiddle' => array( __( 'Center vertically (shared horizontal axis)', 'expo-floor-plan' ), '<path d="M3 12h18"/><rect x="6" y="6" width="4" height="12" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/>' ),
+			'bottom'  => array( __( 'To the bottom edge', 'expo-floor-plan' ), '<path d="M3 20h18"/><rect x="6" y="6" width="4" height="11" rx="1"/><rect x="14" y="10" width="4" height="7" rx="1"/>' ),
 			'|2'      => null,
-			'dist-h'  => array( __( 'Equal horizontal spacing', 'booth-plan' ), '<path d="M3 4v16M21 4v16"/><rect x="6" y="8" width="4" height="8" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/>' ),
-			'dist-v'  => array( __( 'Equal vertical spacing', 'booth-plan' ), '<path d="M4 3h16M4 21h16"/><rect x="8" y="6" width="8" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/>' ),
+			'dist-h'  => array( __( 'Equal horizontal spacing', 'expo-floor-plan' ), '<path d="M3 4v16M21 4v16"/><rect x="6" y="8" width="4" height="8" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/>' ),
+			'dist-v'  => array( __( 'Equal vertical spacing', 'expo-floor-plan' ), '<path d="M4 3h16M4 21h16"/><rect x="8" y="6" width="8" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/>' ),
 			'|3'      => null,
-			'plan-h'  => array( __( 'To the plan center horizontally', 'booth-plan' ), '<rect x="3" y="4" width="18" height="16" rx="1.5" stroke-dasharray="2 2"/><path d="M12 4v16"/><rect x="9" y="9" width="6" height="6" rx="1"/>' ),
-			'plan-v'  => array( __( 'To the plan center vertically', 'booth-plan' ), '<rect x="3" y="4" width="18" height="16" rx="1.5" stroke-dasharray="2 2"/><path d="M3 12h18"/><rect x="9" y="9" width="6" height="6" rx="1"/>' ),
-			'size'    => array( __( 'Same size as the last clicked booth', 'booth-plan' ), '<rect x="3" y="7" width="8" height="10" rx="1"/><rect x="13" y="7" width="8" height="10" rx="1"/>' ),
+			'plan-h'  => array( __( 'To the plan center horizontally', 'expo-floor-plan' ), '<rect x="3" y="4" width="18" height="16" rx="1.5" stroke-dasharray="2 2"/><path d="M12 4v16"/><rect x="9" y="9" width="6" height="6" rx="1"/>' ),
+			'plan-v'  => array( __( 'To the plan center vertically', 'expo-floor-plan' ), '<rect x="3" y="4" width="18" height="16" rx="1.5" stroke-dasharray="2 2"/><path d="M3 12h18"/><rect x="9" y="9" width="6" height="6" rx="1"/>' ),
+			'size'    => array( __( 'Same size as the last clicked booth', 'expo-floor-plan' ), '<rect x="3" y="7" width="8" height="10" rx="1"/><rect x="13" y="7" width="8" height="10" rx="1"/>' ),
 		);
 	}
 
 	public static function label_rot_names() {
 		return array(
-			'auto'  => __( 'Automatic (follows booth rotation)', 'booth-plan' ),
-			'h'     => __( 'Horizontal', 'booth-plan' ),
-			'v'     => __( 'Vertical (bottom to top)', 'booth-plan' ),
-			'd'     => __( 'Diagonal 45° up', 'booth-plan' ),
-			'd2'    => __( 'Diagonal 45° down', 'booth-plan' ),
-			'along' => __( 'Along the booth (same as shape rotation)', 'booth-plan' ),
+			'auto'  => __( 'Automatic (follows booth rotation)', 'expo-floor-plan' ),
+			'h'     => __( 'Horizontal', 'expo-floor-plan' ),
+			'v'     => __( 'Vertical (bottom to top)', 'expo-floor-plan' ),
+			'd'     => __( 'Diagonal 45° up', 'expo-floor-plan' ),
+			'd2'    => __( 'Diagonal 45° down', 'expo-floor-plan' ),
+			'along' => __( 'Along the booth (same as shape rotation)', 'expo-floor-plan' ),
 		);
 	}
 
 	public static function shape_names() {
 		return array(
-			'rect'     => __( 'Rectangle', 'booth-plan' ),
-			'square'   => __( 'Square', 'booth-plan' ),
-			'circle'   => __( 'Circle', 'booth-plan' ),
-			'triangle' => __( 'Triangle', 'booth-plan' ),
-			'hexagon'  => __( 'Hexagon', 'booth-plan' ),
-			'ellipse'  => __( 'Oval', 'booth-plan' ),
-			'diamond'  => __( 'Diamond', 'booth-plan' ),
-			'octagon'  => __( 'Octagon', 'booth-plan' ),
+			'rect'     => __( 'Rectangle', 'expo-floor-plan' ),
+			'square'   => __( 'Square', 'expo-floor-plan' ),
+			'circle'   => __( 'Circle', 'expo-floor-plan' ),
+			'triangle' => __( 'Triangle', 'expo-floor-plan' ),
+			'hexagon'  => __( 'Hexagon', 'expo-floor-plan' ),
+			'ellipse'  => __( 'Oval', 'expo-floor-plan' ),
+			'diamond'  => __( 'Diamond', 'expo-floor-plan' ),
+			'octagon'  => __( 'Octagon', 'expo-floor-plan' ),
 		);
 	}
 
@@ -108,20 +110,20 @@ class BoothPlan_Admin {
 						<img alt="" data-bgthumb>
 						<span data-bgname></span>
 					</span>
-					<button type="button" class="button" data-a="bg"><?php esc_html_e( 'Choose hall drawing', 'booth-plan' ); ?></button>
-					<button type="button" class="button" data-a="bg-adjust" hidden title="<?php esc_attr_e( 'Move or scale the drawing under the booths', 'booth-plan' ); ?>"><?php esc_html_e( 'Adjust drawing', 'booth-plan' ); ?></button>
-					<button type="button" class="button-link bplan-ed__link-del" data-a="bg-remove" hidden><?php esc_html_e( 'Remove drawing', 'booth-plan' ); ?></button>
-					<span class="bplan-ed__dims" title="<?php esc_attr_e( 'Plan size in drawing units. Set automatically when you choose a drawing.', 'booth-plan' ); ?>">
-						<input type="number" <?php echo $d; // phpcs:ignore ?> min="10" max="50000" step="1" data-dim="w" aria-label="<?php esc_attr_e( 'Plan width', 'booth-plan' ); ?>">
+					<button type="button" class="button" data-a="bg"><?php esc_html_e( 'Choose hall drawing', 'expo-floor-plan' ); ?></button>
+					<button type="button" class="button" data-a="bg-adjust" hidden title="<?php esc_attr_e( 'Move or scale the drawing under the booths', 'expo-floor-plan' ); ?>"><?php esc_html_e( 'Adjust drawing', 'expo-floor-plan' ); ?></button>
+					<button type="button" class="button-link bplan-ed__link-del" data-a="bg-remove" hidden><?php esc_html_e( 'Remove drawing', 'expo-floor-plan' ); ?></button>
+					<span class="bplan-ed__dims" title="<?php esc_attr_e( 'Plan size in drawing units. Set automatically when you choose a drawing.', 'expo-floor-plan' ); ?>">
+						<input type="number" <?php echo $d; // phpcs:ignore ?> min="10" max="50000" step="1" data-dim="w" aria-label="<?php esc_attr_e( 'Plan width', 'expo-floor-plan' ); ?>">
 						<span aria-hidden="true">×</span>
-						<input type="number" <?php echo $d; // phpcs:ignore ?> min="10" max="50000" step="1" data-dim="h" aria-label="<?php esc_attr_e( 'Plan height', 'booth-plan' ); ?>">
+						<input type="number" <?php echo $d; // phpcs:ignore ?> min="10" max="50000" step="1" data-dim="h" aria-label="<?php esc_attr_e( 'Plan height', 'expo-floor-plan' ); ?>">
 						<span class="bplan-ed__meters" data-meters></span>
 					</span>
-					<button type="button" class="button" data-a="scale"><?php esc_html_e( 'Scale in metres', 'booth-plan' ); ?></button>
-					<button type="button" class="button" data-a="hall" title="<?php esc_attr_e( 'Draw the hall, walls and rooms directly in the editor', 'booth-plan' ); ?>"><?php esc_html_e( 'Draw hall', 'booth-plan' ); ?></button>
+					<button type="button" class="button" data-a="scale"><?php esc_html_e( 'Scale in metres', 'expo-floor-plan' ); ?></button>
+					<button type="button" class="button" data-a="hall" title="<?php esc_attr_e( 'Draw the hall, walls and rooms directly in the editor', 'expo-floor-plan' ); ?>"><?php esc_html_e( 'Draw hall', 'expo-floor-plan' ); ?></button>
 				</div>
-				<div class="bplan-ed__group bplan-ed__shapes" role="group" aria-label="<?php esc_attr_e( 'Add booth', 'booth-plan' ); ?>">
-					<span class="bplan-ed__label"><?php esc_html_e( 'Add booth:', 'booth-plan' ); ?></span>
+				<div class="bplan-ed__group bplan-ed__shapes" role="group" aria-label="<?php esc_attr_e( 'Add booth', 'expo-floor-plan' ); ?>">
+					<span class="bplan-ed__label"><?php esc_html_e( 'Add booth:', 'expo-floor-plan' ); ?></span>
 					<?php foreach ( $shapes as $key => $label ) : ?>
 						<button type="button" class="button bplan-ed__shape" data-add="<?php echo esc_attr( $key ); ?>" title="<?php echo esc_attr( $label ); ?>">
 							<?php echo self::shape_icon( $key ); // phpcs:ignore ?>
@@ -130,90 +132,90 @@ class BoothPlan_Admin {
 					<?php endforeach; ?>
 				</div>
 				<div class="bplan-ed__group">
-					<label class="bplan-ed__check"><input type="checkbox" <?php echo $d; // phpcs:ignore ?> data-a="grid" checked> <?php esc_html_e( 'Grid', 'booth-plan' ); ?></label>
-					<button type="button" class="button" data-a="undo" disabled title="Ctrl+Z"><?php esc_html_e( 'Undo', 'booth-plan' ); ?></button>
+					<label class="bplan-ed__check"><input type="checkbox" <?php echo $d; // phpcs:ignore ?> data-a="grid" checked> <?php esc_html_e( 'Grid', 'expo-floor-plan' ); ?></label>
+					<button type="button" class="button" data-a="undo" disabled title="Ctrl+Z"><?php esc_html_e( 'Undo', 'expo-floor-plan' ); ?></button>
 				</div>
 				<div class="bplan-ed__group bplan-ed__zoom">
-					<button type="button" class="button" data-a="zoom-out" aria-label="<?php esc_attr_e( 'Zoom out', 'booth-plan' ); ?>">−</button>
+					<button type="button" class="button" data-a="zoom-out" aria-label="<?php esc_attr_e( 'Zoom out', 'expo-floor-plan' ); ?>">−</button>
 					<span class="bplan-ed__zoomval" data-zoom>100%</span>
-					<button type="button" class="button" data-a="zoom-in" aria-label="<?php esc_attr_e( 'Zoom in', 'booth-plan' ); ?>">+</button>
-					<button type="button" class="button" data-a="fit"><?php esc_html_e( 'Adjust', 'booth-plan' ); ?></button>
-					<button type="button" class="button" data-a="max"><?php esc_html_e( 'Full view', 'booth-plan' ); ?></button>
+					<button type="button" class="button" data-a="zoom-in" aria-label="<?php esc_attr_e( 'Zoom in', 'expo-floor-plan' ); ?>">+</button>
+					<button type="button" class="button" data-a="fit"><?php esc_html_e( 'Adjust', 'expo-floor-plan' ); ?></button>
+					<button type="button" class="button" data-a="max"><?php esc_html_e( 'Full view', 'expo-floor-plan' ); ?></button>
 				</div>
 			</div>
 
 			<div class="bplan-ed__adjust" data-adjust hidden>
-				<strong data-adjust-title><?php esc_html_e( 'Adjusting the drawing', 'booth-plan' ); ?></strong>
-				<span class="bplan-ed__adjust-hint"><?php esc_html_e( 'Drag the drawing to match the booths. Arrow keys move it by 1 unit, with Shift by one grid cell.', 'booth-plan' ); ?></span>
+				<strong data-adjust-title><?php esc_html_e( 'Adjusting the drawing', 'expo-floor-plan' ); ?></strong>
+				<span class="bplan-ed__adjust-hint"><?php esc_html_e( 'Drag the drawing to match the booths. Arrow keys move it by 1 unit, with Shift by one grid cell.', 'expo-floor-plan' ); ?></span>
 				<span class="bplan-ed__adjust-ctrl">
-					<button type="button" class="button" data-a="adj-out" aria-label="<?php esc_attr_e( 'Shrink drawing', 'booth-plan' ); ?>">−</button>
-					<label><span class="screen-reader-text"><?php esc_html_e( 'Drawing scale in percent', 'booth-plan' ); ?></span>
+					<button type="button" class="button" data-a="adj-out" aria-label="<?php esc_attr_e( 'Shrink drawing', 'expo-floor-plan' ); ?>">−</button>
+					<label><span class="screen-reader-text"><?php esc_html_e( 'Drawing scale in percent', 'expo-floor-plan' ); ?></span>
 						<input type="number" <?php echo $d; // phpcs:ignore ?> data-adj="scale" min="5" max="2000" step="0.5">
 					</label>%
-					<button type="button" class="button" data-a="adj-in" aria-label="<?php esc_attr_e( 'Enlarge drawing', 'booth-plan' ); ?>">+</button>
-					<label class="bplan-ed__adjust-rot"><?php esc_html_e( 'Rotation', 'booth-plan' ); ?>
+					<button type="button" class="button" data-a="adj-in" aria-label="<?php esc_attr_e( 'Enlarge drawing', 'expo-floor-plan' ); ?>">+</button>
+					<label class="bplan-ed__adjust-rot"><?php esc_html_e( 'Rotation', 'expo-floor-plan' ); ?>
 						<input type="number" <?php echo $d; // phpcs:ignore ?> data-adj="rot" min="-360" max="360" step="0.5">°
 					</label>
-					<button type="button" class="button" data-a="adj-fit"><?php esc_html_e( 'Fit to plan', 'booth-plan' ); ?></button>
-					<button type="button" class="button button-primary" data-a="adj-done"><?php esc_html_e( 'Done', 'booth-plan' ); ?></button>
+					<button type="button" class="button" data-a="adj-fit"><?php esc_html_e( 'Fit to plan', 'expo-floor-plan' ); ?></button>
+					<button type="button" class="button button-primary" data-a="adj-done"><?php esc_html_e( 'Done', 'expo-floor-plan' ); ?></button>
 				</span>
 			</div>
 
 			<div class="bplan-ed__scalebar" data-scalebar hidden>
-				<strong><?php esc_html_e( 'Plan scale', 'booth-plan' ); ?></strong>
+				<strong><?php esc_html_e( 'Plan scale', 'expo-floor-plan' ); ?></strong>
 				<span class="bplan-ed__scale-grp">
-					<label><?php esc_html_e( 'The plan is', 'booth-plan' ); ?>
-						<input type="number" <?php echo $d; // phpcs:ignore ?> data-sc="w" min="0.1" step="0.1" placeholder="<?php esc_attr_e( 'e.g. 60', 'booth-plan' ); ?>"> m
+					<label><?php esc_html_e( 'The plan is', 'expo-floor-plan' ); ?>
+						<input type="number" <?php echo $d; // phpcs:ignore ?> data-sc="w" min="0.1" step="0.1" placeholder="<?php esc_attr_e( 'e.g. 60', 'expo-floor-plan' ); ?>"> m
 					</label>
 					<span class="bplan-ed__scale-h" data-sc-h></span>
 				</span>
-				<span class="bplan-ed__scale-or"><?php esc_html_e( 'or', 'booth-plan' ); ?></span>
-				<button type="button" class="button" data-a="measure"><?php esc_html_e( 'Measure a segment on the drawing', 'booth-plan' ); ?></button>
+				<span class="bplan-ed__scale-or"><?php esc_html_e( 'or', 'expo-floor-plan' ); ?></span>
+				<button type="button" class="button" data-a="measure"><?php esc_html_e( 'Measure a segment on the drawing', 'expo-floor-plan' ); ?></button>
 				<span class="bplan-ed__scale-grp" data-sc-measure hidden>
-					<label><?php esc_html_e( 'The marked segment is', 'booth-plan' ); ?>
+					<label><?php esc_html_e( 'The marked segment is', 'expo-floor-plan' ); ?>
 						<input type="number" <?php echo $d; // phpcs:ignore ?> data-sc="len" min="0.01" step="0.01"> m
 					</label>
-					<button type="button" class="button button-primary" data-a="measure-apply"><?php esc_html_e( 'Set scale', 'booth-plan' ); ?></button>
+					<button type="button" class="button button-primary" data-a="measure-apply"><?php esc_html_e( 'Set scale', 'expo-floor-plan' ); ?></button>
 				</span>
-				<label class="bplan-ed__check" title="<?php esc_attr_e( 'When the scale changes, booths keep their size in metres (their size on the drawing changes).', 'booth-plan' ); ?>">
-					<input type="checkbox" <?php echo $d; // phpcs:ignore ?> data-sc="keep" checked> <?php esc_html_e( 'Keep booth sizes in metres', 'booth-plan' ); ?>
+				<label class="bplan-ed__check" title="<?php esc_attr_e( 'When the scale changes, booths keep their size in metres (their size on the drawing changes).', 'expo-floor-plan' ); ?>">
+					<input type="checkbox" <?php echo $d; // phpcs:ignore ?> data-sc="keep" checked> <?php esc_html_e( 'Keep booth sizes in metres', 'expo-floor-plan' ); ?>
 				</label>
 				<span class="bplan-ed__scale-end">
-					<button type="button" class="button-link bplan-ed__link-del" data-a="scale-off"><?php esc_html_e( 'Turn scale off', 'booth-plan' ); ?></button>
-					<button type="button" class="button button-primary" data-a="scale-done"><?php esc_html_e( 'Done', 'booth-plan' ); ?></button>
+					<button type="button" class="button-link bplan-ed__link-del" data-a="scale-off"><?php esc_html_e( 'Turn scale off', 'expo-floor-plan' ); ?></button>
+					<button type="button" class="button button-primary" data-a="scale-done"><?php esc_html_e( 'Done', 'expo-floor-plan' ); ?></button>
 				</span>
 				<span class="bplan-ed__scale-info" data-sc-info></span>
 			</div>
 
 			<div class="bplan-ed__hallbar" data-hallbar hidden>
-				<strong><?php esc_html_e( 'Hall drawing tools', 'booth-plan' ); ?></strong>
-				<span class="bplan-ed__hall-tools" role="group" aria-label="<?php esc_attr_e( 'Drawing tools', 'booth-plan' ); ?>">
-					<button type="button" class="button" data-hall-tool="select" title="<?php esc_attr_e( 'Select and edit drawn elements', 'booth-plan' ); ?>"><?php esc_html_e( 'Select', 'booth-plan' ); ?></button>
-					<button type="button" class="button" data-hall-tool="wall" title="<?php esc_attr_e( 'Click successive wall points; double-click or Enter finishes', 'booth-plan' ); ?>"><?php esc_html_e( 'Wall', 'booth-plan' ); ?></button>
-					<button type="button" class="button" data-hall-tool="rectwall" title="<?php esc_attr_e( 'Drag to draw four walls as a rectangle', 'booth-plan' ); ?>"><?php esc_html_e( 'Rectangle of walls', 'booth-plan' ); ?></button>
-					<button type="button" class="button" data-hall-tool="floor" title="<?php esc_attr_e( 'Click the room corners; clicking the first point or Enter closes it', 'booth-plan' ); ?>"><?php esc_html_e( 'Room', 'booth-plan' ); ?></button>
-					<button type="button" class="button" data-hall-tool="rectfloor" title="<?php esc_attr_e( 'Drag to draw a rectangular room or area', 'booth-plan' ); ?>"><?php esc_html_e( 'Rectangular room', 'booth-plan' ); ?></button>
+				<strong><?php esc_html_e( 'Hall drawing tools', 'expo-floor-plan' ); ?></strong>
+				<span class="bplan-ed__hall-tools" role="group" aria-label="<?php esc_attr_e( 'Drawing tools', 'expo-floor-plan' ); ?>">
+					<button type="button" class="button" data-hall-tool="select" title="<?php esc_attr_e( 'Select and edit drawn elements', 'expo-floor-plan' ); ?>"><?php esc_html_e( 'Select', 'expo-floor-plan' ); ?></button>
+					<button type="button" class="button" data-hall-tool="wall" title="<?php esc_attr_e( 'Click successive wall points; double-click or Enter finishes', 'expo-floor-plan' ); ?>"><?php esc_html_e( 'Wall', 'expo-floor-plan' ); ?></button>
+					<button type="button" class="button" data-hall-tool="rectwall" title="<?php esc_attr_e( 'Drag to draw four walls as a rectangle', 'expo-floor-plan' ); ?>"><?php esc_html_e( 'Rectangle of walls', 'expo-floor-plan' ); ?></button>
+					<button type="button" class="button" data-hall-tool="floor" title="<?php esc_attr_e( 'Click the room corners; clicking the first point or Enter closes it', 'expo-floor-plan' ); ?>"><?php esc_html_e( 'Room', 'expo-floor-plan' ); ?></button>
+					<button type="button" class="button" data-hall-tool="rectfloor" title="<?php esc_attr_e( 'Drag to draw a rectangular room or area', 'expo-floor-plan' ); ?>"><?php esc_html_e( 'Rectangular room', 'expo-floor-plan' ); ?></button>
 				</span>
 				<span class="bplan-ed__hall-props" data-hall-props hidden>
-					<label><?php esc_html_e( 'Color', 'booth-plan' ); ?>
+					<label><?php esc_html_e( 'Color', 'expo-floor-plan' ); ?>
 						<input type="color" <?php echo $d; // phpcs:ignore ?> data-hf="c">
 					</label>
 					<span class="bplan-ed__swatches" data-hall-swatches></span>
-					<label data-hf-box="wall"><?php esc_html_e( 'Wall thickness', 'booth-plan' ); ?><span data-unit></span>
+					<label data-hf-box="wall"><?php esc_html_e( 'Wall thickness', 'expo-floor-plan' ); ?><span data-unit></span>
 						<input type="number" <?php echo $d; // phpcs:ignore ?> data-hf="wd" min="0.01" step="0.05">
 					</label>
-					<label data-hf-box="wall"><input type="checkbox" <?php echo $d; // phpcs:ignore ?> data-hf="cl"> <?php esc_html_e( 'Closed (outline)', 'booth-plan' ); ?></label>
-					<label data-hf-box="floor"><?php esc_html_e( 'Name', 'booth-plan' ); ?>
-						<input type="text" <?php echo $d; // phpcs:ignore ?> data-hf="n" maxlength="80" placeholder="<?php esc_attr_e( 'e.g. Stage, Gaming zone', 'booth-plan' ); ?>">
+					<label data-hf-box="wall"><input type="checkbox" <?php echo $d; // phpcs:ignore ?> data-hf="cl"> <?php esc_html_e( 'Closed (outline)', 'expo-floor-plan' ); ?></label>
+					<label data-hf-box="floor"><?php esc_html_e( 'Name', 'expo-floor-plan' ); ?>
+						<input type="text" <?php echo $d; // phpcs:ignore ?> data-hf="n" maxlength="80" placeholder="<?php esc_attr_e( 'e.g. Stage, Gaming zone', 'expo-floor-plan' ); ?>">
 					</label>
-					<label data-hf-box="floor"><?php esc_html_e( 'Opacity', 'booth-plan' ); ?>
+					<label data-hf-box="floor"><?php esc_html_e( 'Opacity', 'expo-floor-plan' ); ?>
 						<input type="range" <?php echo $d; // phpcs:ignore ?> data-hf="op" min="10" max="100" step="5">
 					</label>
 					<span class="bplan-ed__hall-geom">
-						<label><?php esc_html_e( 'Width', 'booth-plan' ); ?><span data-unit></span>
+						<label><?php esc_html_e( 'Width', 'expo-floor-plan' ); ?><span data-unit></span>
 							<input type="number" <?php echo $d; // phpcs:ignore ?> data-hf="bw" min="0.01" step="0.1">
 						</label>
-						<label><?php esc_html_e( 'Length', 'booth-plan' ); ?><span data-unit></span>
+						<label><?php esc_html_e( 'Length', 'expo-floor-plan' ); ?><span data-unit></span>
 							<input type="number" <?php echo $d; // phpcs:ignore ?> data-hf="bh" min="0.01" step="0.1">
 						</label>
 						<label>X<span data-unit></span>
@@ -223,34 +225,34 @@ class BoothPlan_Admin {
 							<input type="number" <?php echo $d; // phpcs:ignore ?> data-hf="by" step="0.1">
 						</label>
 					</span>
-					<span class="bplan-ed__hall-rot" role="group" aria-label="<?php esc_attr_e( 'Rotate element', 'booth-plan' ); ?>">
-						<button type="button" class="button" data-a="hall-rot-l90" title="<?php esc_attr_e( 'Rotate 90° left', 'booth-plan' ); ?>">↺ 90°</button>
-						<button type="button" class="button" data-a="hall-rot-l15" title="<?php esc_attr_e( 'Rotate 15° left', 'booth-plan' ); ?>">↺ 15°</button>
-						<button type="button" class="button" data-a="hall-rot-r15" title="<?php esc_attr_e( 'Rotate 15° right', 'booth-plan' ); ?>">↻ 15°</button>
-						<button type="button" class="button" data-a="hall-rot-r90" title="<?php esc_attr_e( 'Rotate 90° right', 'booth-plan' ); ?>">↻ 90°</button>
+					<span class="bplan-ed__hall-rot" role="group" aria-label="<?php esc_attr_e( 'Rotate element', 'expo-floor-plan' ); ?>">
+						<button type="button" class="button" data-a="hall-rot-l90" title="<?php esc_attr_e( 'Rotate 90° left', 'expo-floor-plan' ); ?>">↺ 90°</button>
+						<button type="button" class="button" data-a="hall-rot-l15" title="<?php esc_attr_e( 'Rotate 15° left', 'expo-floor-plan' ); ?>">↺ 15°</button>
+						<button type="button" class="button" data-a="hall-rot-r15" title="<?php esc_attr_e( 'Rotate 15° right', 'expo-floor-plan' ); ?>">↻ 15°</button>
+						<button type="button" class="button" data-a="hall-rot-r90" title="<?php esc_attr_e( 'Rotate 90° right', 'expo-floor-plan' ); ?>">↻ 90°</button>
 					</span>
-					<button type="button" class="button" data-a="hall-front" title="<?php esc_attr_e( 'Bring to front (above other elements of the same kind)', 'booth-plan' ); ?>"><?php esc_html_e( 'Bring to front', 'booth-plan' ); ?></button>
-					<button type="button" class="button" data-a="hall-back" title="<?php esc_attr_e( 'Send to back', 'booth-plan' ); ?>"><?php esc_html_e( 'Send to back', 'booth-plan' ); ?></button>
-					<button type="button" class="button" data-a="hall-dup" title="Ctrl+D"><?php esc_html_e( 'Duplicate', 'booth-plan' ); ?></button>
-					<button type="button" class="button bplan-ed__del" data-a="hall-del" title="Delete"><?php esc_html_e( 'Delete element', 'booth-plan' ); ?></button>
+					<button type="button" class="button" data-a="hall-front" title="<?php esc_attr_e( 'Bring to front (above other elements of the same kind)', 'expo-floor-plan' ); ?>"><?php esc_html_e( 'Bring to front', 'expo-floor-plan' ); ?></button>
+					<button type="button" class="button" data-a="hall-back" title="<?php esc_attr_e( 'Send to back', 'expo-floor-plan' ); ?>"><?php esc_html_e( 'Send to back', 'expo-floor-plan' ); ?></button>
+					<button type="button" class="button" data-a="hall-dup" title="Ctrl+D"><?php esc_html_e( 'Duplicate', 'expo-floor-plan' ); ?></button>
+					<button type="button" class="button bplan-ed__del" data-a="hall-del" title="Delete"><?php esc_html_e( 'Delete element', 'expo-floor-plan' ); ?></button>
 				</span>
 				<span class="bplan-ed__scale-end">
-					<button type="button" class="button button-primary" data-a="hall-done"><?php esc_html_e( 'Done', 'booth-plan' ); ?></button>
+					<button type="button" class="button button-primary" data-a="hall-done"><?php esc_html_e( 'Done', 'expo-floor-plan' ); ?></button>
 				</span>
-				<span class="bplan-ed__hall-list" data-hall-list aria-label="<?php esc_attr_e( 'Hall elements', 'booth-plan' ); ?>"></span>
+				<span class="bplan-ed__hall-list" data-hall-list aria-label="<?php esc_attr_e( 'Hall elements', 'expo-floor-plan' ); ?>"></span>
 				<span class="bplan-ed__scale-info" data-hall-info></span>
 			</div>
 
 			<div class="bplan-ed__main">
-				<div class="bplan-ed__canvas" tabindex="0" aria-label="<?php esc_attr_e( 'Plan canvas. Arrows move the selected booth, Delete removes it.', 'booth-plan' ); ?>">
-					<p class="bplan-ed__empty" hidden><?php esc_html_e( 'Start with a hall drawing (SVG, PNG or JPG) or add booths straight away on a blank board.', 'booth-plan' ); ?></p>
+				<div class="bplan-ed__canvas" tabindex="0" aria-label="<?php esc_attr_e( 'Plan canvas. Arrows move the selected booth, Delete removes it.', 'expo-floor-plan' ); ?>">
+					<p class="bplan-ed__empty" hidden><?php esc_html_e( 'Start with a hall drawing (SVG, PNG or JPG) or add booths straight away on a blank board.', 'expo-floor-plan' ); ?></p>
 				</div>
 
 				<aside class="bplan-ed__side">
 					<section class="bplan-ed__panel bplan-ed__props">
 						<div class="bplan-ed__alignbar" data-alignbar hidden>
-							<span class="bplan-ed__caption" data-align-title><?php esc_html_e( 'Align', 'booth-plan' ); ?></span>
-							<div class="bplan-ed__alignbtns" role="group" aria-label="<?php esc_attr_e( 'Booth alignment', 'booth-plan' ); ?>">
+							<span class="bplan-ed__caption" data-align-title><?php esc_html_e( 'Align', 'expo-floor-plan' ); ?></span>
+							<div class="bplan-ed__alignbtns" role="group" aria-label="<?php esc_attr_e( 'Booth alignment', 'expo-floor-plan' ); ?>">
 								<?php foreach ( self::align_buttons() as $key => $btn ) : ?>
 									<?php if ( '|' === $key[0] ) : ?>
 										<span class="bplan-ed__alignsep" aria-hidden="true"></span>
@@ -265,36 +267,36 @@ class BoothPlan_Admin {
 
 						<div class="bplan-ed__multi" data-multi hidden>
 							<p class="bplan-ed__multi-count" data-multi-count></p>
-							<label class="bplan-ed__row"><?php esc_html_e( 'Zone for selected', 'booth-plan' ); ?>
+							<label class="bplan-ed__row"><?php esc_html_e( 'Zone for selected', 'expo-floor-plan' ); ?>
 								<select <?php echo $d; // phpcs:ignore ?> data-multi-zone>
-									<option value="__keep"><?php esc_html_e( '— no change —', 'booth-plan' ); ?></option>
-									<option value=""><?php esc_html_e( 'No zone', 'booth-plan' ); ?></option>
+									<option value="__keep"><?php esc_html_e( '— no change —', 'expo-floor-plan' ); ?></option>
+									<option value=""><?php esc_html_e( 'No zone', 'expo-floor-plan' ); ?></option>
 								</select>
 							</label>
 							<div class="bplan-ed__row bplan-ed__grouprot">
-								<span class="bplan-ed__caption"><?php esc_html_e( 'Rotate the whole group', 'booth-plan' ); ?></span>
+								<span class="bplan-ed__caption"><?php esc_html_e( 'Rotate the whole group', 'expo-floor-plan' ); ?></span>
 								<span>
-									<input type="number" <?php echo $d; // phpcs:ignore ?> data-group-rot value="15" step="1" min="-360" max="360" aria-label="<?php esc_attr_e( 'Group rotation angle in degrees', 'booth-plan' ); ?>">°
-									<button type="button" class="button" data-a="grp-rot-l" title="<?php esc_attr_e( 'Rotate left', 'booth-plan' ); ?>">↺</button>
-									<button type="button" class="button" data-a="grp-rot-r" title="<?php esc_attr_e( 'Rotate right', 'booth-plan' ); ?>">↻</button>
+									<input type="number" <?php echo $d; // phpcs:ignore ?> data-group-rot value="15" step="1" min="-360" max="360" aria-label="<?php esc_attr_e( 'Group rotation angle in degrees', 'expo-floor-plan' ); ?>">°
+									<button type="button" class="button" data-a="grp-rot-l" title="<?php esc_attr_e( 'Rotate left', 'expo-floor-plan' ); ?>">↺</button>
+									<button type="button" class="button" data-a="grp-rot-r" title="<?php esc_attr_e( 'Rotate right', 'expo-floor-plan' ); ?>">↻</button>
 								</span>
 							</div>
 							<div class="bplan-ed__actions">
-								<button type="button" class="button" data-a="copy-data" title="Ctrl+Shift+D"><?php esc_html_e( 'Copy with exhibitors', 'booth-plan' ); ?></button>
-								<button type="button" class="button" data-a="dup" title="Ctrl+D"><?php esc_html_e( 'Duplicate shapes', 'booth-plan' ); ?></button>
-								<button type="button" class="button bplan-ed__del" data-a="del" title="Delete"><?php esc_html_e( 'Delete selected', 'booth-plan' ); ?></button>
+								<button type="button" class="button" data-a="copy-data" title="Ctrl+Shift+D"><?php esc_html_e( 'Copy with exhibitors', 'expo-floor-plan' ); ?></button>
+								<button type="button" class="button" data-a="dup" title="Ctrl+D"><?php esc_html_e( 'Duplicate shapes', 'expo-floor-plan' ); ?></button>
+								<button type="button" class="button bplan-ed__del" data-a="del" title="Delete"><?php esc_html_e( 'Delete selected', 'expo-floor-plan' ); ?></button>
 							</div>
-							<p class="bplan-ed__multi-hint"><?php esc_html_e( 'Shift + click adds or removes a booth. Dragging on empty space selects an area, Ctrl+A selects all. Dragging a selected booth moves the whole group.', 'booth-plan' ); ?></p>
+							<p class="bplan-ed__multi-hint"><?php esc_html_e( 'Shift + click adds or removes a booth. Dragging on empty space selects an area, Ctrl+A selects all. Dragging a selected booth moves the whole group.', 'expo-floor-plan' ); ?></p>
 						</div>
 
-						<p class="bplan-ed__none"><?php esc_html_e( 'Click a booth on the plan to enter the exhibitor, or add a new one with the buttons above.', 'booth-plan' ); ?></p>
+						<p class="bplan-ed__none"><?php esc_html_e( 'Click a booth on the plan to enter the exhibitor, or add a new one with the buttons above.', 'expo-floor-plan' ); ?></p>
 
 						<div class="bplan-ed__form" hidden>
 							<div class="bplan-ed__row bplan-ed__row--2">
-								<label><?php esc_html_e( 'Number', 'booth-plan' ); ?>
+								<label><?php esc_html_e( 'Number', 'expo-floor-plan' ); ?>
 									<input type="text" <?php echo $d; // phpcs:ignore ?> data-f="num" maxlength="20">
 								</label>
-								<label><?php esc_html_e( 'Shape', 'booth-plan' ); ?>
+								<label><?php esc_html_e( 'Shape', 'expo-floor-plan' ); ?>
 									<select <?php echo $d; // phpcs:ignore ?> data-f="shape">
 										<?php foreach ( $shapes as $key => $label ) : ?>
 											<option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></option>
@@ -302,40 +304,40 @@ class BoothPlan_Admin {
 									</select>
 								</label>
 							</div>
-							<label class="bplan-ed__row"><?php esc_html_e( 'Exhibitor name', 'booth-plan' ); ?>
-								<input type="text" <?php echo $d; // phpcs:ignore ?> data-f="name" maxlength="120" placeholder="<?php esc_attr_e( 'Empty = free booth', 'booth-plan' ); ?>">
+							<label class="bplan-ed__row"><?php esc_html_e( 'Exhibitor name', 'expo-floor-plan' ); ?>
+								<input type="text" <?php echo $d; // phpcs:ignore ?> data-f="name" maxlength="120" placeholder="<?php esc_attr_e( 'Empty = free booth', 'expo-floor-plan' ); ?>">
 							</label>
-							<label class="bplan-ed__row"><?php esc_html_e( 'Name on the plan (line breaks)', 'booth-plan' ); ?>
-								<textarea <?php echo $d; // phpcs:ignore ?> data-f="lname" rows="2" maxlength="200" placeholder="<?php esc_attr_e( 'Empty = exhibitor name wrapped automatically', 'booth-plan' ); ?>"></textarea>
-								<small class="bplan-ed__count"><?php esc_html_e( 'Enter = new line. You can also type a short name used on the plan only.', 'booth-plan' ); ?></small>
+							<label class="bplan-ed__row"><?php esc_html_e( 'Name on the plan (line breaks)', 'expo-floor-plan' ); ?>
+								<textarea <?php echo $d; // phpcs:ignore ?> data-f="lname" rows="2" maxlength="200" placeholder="<?php esc_attr_e( 'Empty = exhibitor name wrapped automatically', 'expo-floor-plan' ); ?>"></textarea>
+								<small class="bplan-ed__count"><?php esc_html_e( 'Enter = new line. You can also type a short name used on the plan only.', 'expo-floor-plan' ); ?></small>
 							</label>
-							<label class="bplan-ed__row"><?php esc_html_e( 'Zone', 'booth-plan' ); ?>
+							<label class="bplan-ed__row"><?php esc_html_e( 'Zone', 'expo-floor-plan' ); ?>
 								<select <?php echo $d; // phpcs:ignore ?> data-f="zone">
-									<option value=""><?php esc_html_e( 'No zone', 'booth-plan' ); ?></option>
+									<option value=""><?php esc_html_e( 'No zone', 'expo-floor-plan' ); ?></option>
 								</select>
 							</label>
-							<label class="bplan-ed__row"><?php esc_html_e( 'Short description (on hover)', 'booth-plan' ); ?>
+							<label class="bplan-ed__row"><?php esc_html_e( 'Short description (on hover)', 'expo-floor-plan' ); ?>
 								<textarea <?php echo $d; // phpcs:ignore ?> data-f="desc" rows="4" maxlength="1000"></textarea>
 								<small class="bplan-ed__count" data-count>0 / 1000</small>
 							</label>
 							<div class="bplan-ed__row bplan-ed__logo">
-								<span class="bplan-ed__caption"><?php esc_html_e( 'Logo (optional)', 'booth-plan' ); ?></span>
+								<span class="bplan-ed__caption"><?php esc_html_e( 'Logo (optional)', 'expo-floor-plan' ); ?></span>
 								<div class="bplan-ed__logo-box">
 									<img alt="" data-logo-img hidden>
-									<button type="button" class="button" data-a="logo"><?php esc_html_e( 'Choose logo', 'booth-plan' ); ?></button>
-									<button type="button" class="button-link bplan-ed__link-del" data-a="logo-remove" hidden><?php esc_html_e( 'Delete', 'booth-plan' ); ?></button>
+									<button type="button" class="button" data-a="logo"><?php esc_html_e( 'Choose logo', 'expo-floor-plan' ); ?></button>
+									<button type="button" class="button-link bplan-ed__link-del" data-a="logo-remove" hidden><?php esc_html_e( 'Delete', 'expo-floor-plan' ); ?></button>
 								</div>
 							</div>
-							<label class="bplan-ed__row"><?php esc_html_e( 'Exhibitor website (optional)', 'booth-plan' ); ?>
+							<label class="bplan-ed__row"><?php esc_html_e( 'Exhibitor website (optional)', 'expo-floor-plan' ); ?>
 								<input type="text" <?php echo $d; // phpcs:ignore ?> data-f="link" inputmode="url" placeholder="https://">
 							</label>
-							<label class="bplan-ed__check bplan-ed__row"><input type="checkbox" <?php echo $d; // phpcs:ignore ?> data-f="list"> <?php esc_html_e( 'Show on the exhibitor list', 'booth-plan' ); ?></label>
+							<label class="bplan-ed__check bplan-ed__row"><input type="checkbox" <?php echo $d; // phpcs:ignore ?> data-f="list"> <?php esc_html_e( 'Show on the exhibitor list', 'expo-floor-plan' ); ?></label>
 
 							<div class="bplan-ed__row">
-								<span class="bplan-ed__caption"><?php esc_html_e( 'Color', 'booth-plan' ); ?></span>
+								<span class="bplan-ed__caption"><?php esc_html_e( 'Color', 'expo-floor-plan' ); ?></span>
 								<small class="bplan-ed__zone-note" data-zone-note hidden></small>
 								<div class="bplan-ed__colors" data-colors>
-									<input type="color" <?php echo $d; // phpcs:ignore ?> data-f="color" aria-label="<?php esc_attr_e( 'Any color', 'booth-plan' ); ?>">
+									<input type="color" <?php echo $d; // phpcs:ignore ?> data-f="color" aria-label="<?php esc_attr_e( 'Any color', 'expo-floor-plan' ); ?>">
 									<span class="bplan-ed__swatches" data-swatches></span>
 								</div>
 							</div>
@@ -343,26 +345,26 @@ class BoothPlan_Admin {
 							<div class="bplan-ed__row bplan-ed__row--4">
 								<label>X<span data-unit></span> <input type="number" <?php echo $d; // phpcs:ignore ?> data-f="x" step="any"></label>
 								<label>Y<span data-unit></span> <input type="number" <?php echo $d; // phpcs:ignore ?> data-f="y" step="any"></label>
-								<label><?php esc_html_e( 'W', 'booth-plan' ); ?><span data-unit></span> <input type="number" <?php echo $d; // phpcs:ignore ?> data-f="w" min="0" step="any"></label>
-								<label><?php esc_html_e( 'D', 'booth-plan' ); ?><span data-unit></span> <input type="number" <?php echo $d; // phpcs:ignore ?> data-f="h" min="0" step="any"></label>
+								<label><?php esc_html_e( 'W', 'expo-floor-plan' ); ?><span data-unit></span> <input type="number" <?php echo $d; // phpcs:ignore ?> data-f="w" min="0" step="any"></label>
+								<label><?php esc_html_e( 'D', 'expo-floor-plan' ); ?><span data-unit></span> <input type="number" <?php echo $d; // phpcs:ignore ?> data-f="h" min="0" step="any"></label>
 							</div>
 							<small class="bplan-ed__area" data-area hidden></small>
 							<div class="bplan-ed__row bplan-ed__rot">
-								<span class="bplan-ed__caption"><?php esc_html_e( 'Rotation', 'booth-plan' ); ?></span>
-								<input type="range" <?php echo $d; // phpcs:ignore ?> data-f="r" min="0" max="359.5" step="0.5" aria-label="<?php esc_attr_e( 'Rotation in degrees', 'booth-plan' ); ?>">
-								<input type="number" <?php echo $d; // phpcs:ignore ?> data-f="r2" min="-360" max="360" step="any" aria-label="<?php esc_attr_e( 'Rotation in degrees', 'booth-plan' ); ?>">°
+								<span class="bplan-ed__caption"><?php esc_html_e( 'Rotation', 'expo-floor-plan' ); ?></span>
+								<input type="range" <?php echo $d; // phpcs:ignore ?> data-f="r" min="0" max="359.5" step="0.5" aria-label="<?php esc_attr_e( 'Rotation in degrees', 'expo-floor-plan' ); ?>">
+								<input type="number" <?php echo $d; // phpcs:ignore ?> data-f="r2" min="-360" max="360" step="any" aria-label="<?php esc_attr_e( 'Rotation in degrees', 'expo-floor-plan' ); ?>">°
 							</div>
 							<div class="bplan-ed__rotbtns">
-								<button type="button" class="button" data-a="rot-l90" title="<?php esc_attr_e( 'Rotate 90° left', 'booth-plan' ); ?>">↺ 90°</button>
-								<button type="button" class="button" data-a="rot-l15" title="<?php esc_attr_e( 'Rotate 15° left (Shift + [)', 'booth-plan' ); ?>">↺ 15°</button>
-								<button type="button" class="button" data-a="rot-r15" title="<?php esc_attr_e( 'Rotate 15° right (Shift + ])', 'booth-plan' ); ?>">↻ 15°</button>
-								<button type="button" class="button" data-a="rot-r90" title="<?php esc_attr_e( 'Rotate 90° right', 'booth-plan' ); ?>">↻ 90°</button>
-								<button type="button" class="button-link" data-a="rot-0"><?php esc_html_e( 'No rotation', 'booth-plan' ); ?></button>
+								<button type="button" class="button" data-a="rot-l90" title="<?php esc_attr_e( 'Rotate 90° left', 'expo-floor-plan' ); ?>">↺ 90°</button>
+								<button type="button" class="button" data-a="rot-l15" title="<?php esc_attr_e( 'Rotate 15° left (Shift + [)', 'expo-floor-plan' ); ?>">↺ 15°</button>
+								<button type="button" class="button" data-a="rot-r15" title="<?php esc_attr_e( 'Rotate 15° right (Shift + ])', 'expo-floor-plan' ); ?>">↻ 15°</button>
+								<button type="button" class="button" data-a="rot-r90" title="<?php esc_attr_e( 'Rotate 90° right', 'expo-floor-plan' ); ?>">↻ 90°</button>
+								<button type="button" class="button-link" data-a="rot-0"><?php esc_html_e( 'No rotation', 'expo-floor-plan' ); ?></button>
 							</div>
 
-							<label class="bplan-ed__row"><?php esc_html_e( 'Label rotation', 'booth-plan' ); ?>
+							<label class="bplan-ed__row"><?php esc_html_e( 'Label rotation', 'expo-floor-plan' ); ?>
 								<select <?php echo $d; // phpcs:ignore ?> data-f="lrot">
-									<option value=""><?php esc_html_e( 'As in plan settings', 'booth-plan' ); ?></option>
+									<option value=""><?php esc_html_e( 'As in plan settings', 'expo-floor-plan' ); ?></option>
 									<?php foreach ( self::label_rot_names() as $k => $label ) : ?>
 										<option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $label ); ?></option>
 									<?php endforeach; ?>
@@ -370,17 +372,17 @@ class BoothPlan_Admin {
 							</label>
 
 							<div class="bplan-ed__actions">
-								<button type="button" class="button" data-a="copy-data" title="Ctrl+Shift+D"><?php esc_html_e( 'Copy with exhibitor', 'booth-plan' ); ?></button>
-								<button type="button" class="button" data-a="dup" title="Ctrl+D"><?php esc_html_e( 'Duplicate shape', 'booth-plan' ); ?></button>
-								<button type="button" class="button bplan-ed__del" data-a="del" title="Delete"><?php esc_html_e( 'Delete booth', 'booth-plan' ); ?></button>
+								<button type="button" class="button" data-a="copy-data" title="Ctrl+Shift+D"><?php esc_html_e( 'Copy with exhibitor', 'expo-floor-plan' ); ?></button>
+								<button type="button" class="button" data-a="dup" title="Ctrl+D"><?php esc_html_e( 'Duplicate shape', 'expo-floor-plan' ); ?></button>
+								<button type="button" class="button bplan-ed__del" data-a="del" title="Delete"><?php esc_html_e( 'Delete booth', 'expo-floor-plan' ); ?></button>
 							</div>
 						</div>
 					</section>
 
 					<section class="bplan-ed__panel bplan-ed__booths">
 						<div class="bplan-ed__booths-head">
-							<strong data-total><?php esc_html_e( 'Booths', 'booth-plan' ); ?></strong>
-							<input type="search" <?php echo $d; // phpcs:ignore ?> data-a="search" placeholder="<?php esc_attr_e( 'Search…', 'booth-plan' ); ?>" aria-label="<?php esc_attr_e( 'Search booths', 'booth-plan' ); ?>">
+							<strong data-total><?php esc_html_e( 'Booths', 'expo-floor-plan' ); ?></strong>
+							<input type="search" <?php echo $d; // phpcs:ignore ?> data-a="search" placeholder="<?php esc_attr_e( 'Search…', 'expo-floor-plan' ); ?>" aria-label="<?php esc_attr_e( 'Search booths', 'expo-floor-plan' ); ?>">
 						</div>
 						<ul class="bplan-ed__list" data-list></ul>
 					</section>
@@ -390,33 +392,33 @@ class BoothPlan_Admin {
 			<section class="bplan-ed__zones bplan-ed__layers-sec" aria-labelledby="bplan-layers-title">
 				<div class="bplan-ed__zones-head">
 					<div>
-						<strong id="bplan-layers-title"><?php esc_html_e( 'Drawing layers', 'booth-plan' ); ?></strong>
-						<span class="bplan-ed__zones-desc"><?php esc_html_e( 'Extra images above the hall drawing, e.g. your changes drawn in a separate file (ideally PNG or SVG with a transparent background). Each layer can be moved, scaled, rotated and given its own opacity. A layer without “On the page” is only a tracing guide in the editor.', 'booth-plan' ); ?></span>
+						<strong id="bplan-layers-title"><?php esc_html_e( 'Drawing layers', 'expo-floor-plan' ); ?></strong>
+						<span class="bplan-ed__zones-desc"><?php esc_html_e( 'Extra images above the hall drawing, e.g. your changes drawn in a separate file (ideally PNG or SVG with a transparent background). Each layer can be moved, scaled, rotated and given its own opacity. A layer without “On the page” is only a tracing guide in the editor.', 'expo-floor-plan' ); ?></span>
 					</div>
-					<button type="button" class="button button-secondary" data-a="layer-add"><?php esc_html_e( 'Add layer from file', 'booth-plan' ); ?></button>
+					<button type="button" class="button button-secondary" data-a="layer-add"><?php esc_html_e( 'Add layer from file', 'expo-floor-plan' ); ?></button>
 				</div>
-				<p class="bplan-ed__zones-empty" data-layers-empty><?php esc_html_e( 'No extra layers.', 'booth-plan' ); ?></p>
+				<p class="bplan-ed__zones-empty" data-layers-empty><?php esc_html_e( 'No extra layers.', 'expo-floor-plan' ); ?></p>
 				<div class="bplan-ed__layer-list" data-layers></div>
 			</section>
 
 			<section class="bplan-ed__zones" aria-labelledby="bplan-zones-title">
 				<div class="bplan-ed__zones-head">
 					<div>
-						<strong id="bplan-zones-title"><?php esc_html_e( 'Zones', 'booth-plan' ); ?></strong>
-						<span class="bplan-ed__zones-desc"><?php esc_html_e( 'Booths in a zone take its color. On the page the exhibitor list is grouped by zone, and clicking a zone shows it on the plan.', 'booth-plan' ); ?></span>
+						<strong id="bplan-zones-title"><?php esc_html_e( 'Zones', 'expo-floor-plan' ); ?></strong>
+						<span class="bplan-ed__zones-desc"><?php esc_html_e( 'Booths in a zone take its color. On the page the exhibitor list is grouped by zone, and clicking a zone shows it on the plan.', 'expo-floor-plan' ); ?></span>
 					</div>
-					<button type="button" class="button button-secondary" data-a="zone-add"><?php esc_html_e( 'Add zone', 'booth-plan' ); ?></button>
+					<button type="button" class="button button-secondary" data-a="zone-add"><?php esc_html_e( 'Add zone', 'expo-floor-plan' ); ?></button>
 				</div>
-				<p class="bplan-ed__zones-empty" data-zones-empty><?php esc_html_e( 'No zones yet. Add a zone, e.g. “Retro Zone”, choose its color and assign booths to it.', 'booth-plan' ); ?></p>
+				<p class="bplan-ed__zones-empty" data-zones-empty><?php esc_html_e( 'No zones yet. Add a zone, e.g. “Retro Zone”, choose its color and assign booths to it.', 'expo-floor-plan' ); ?></p>
 				<div class="bplan-ed__zone-grid" data-zones></div>
 			</section>
 
 			<p class="bplan-ed__help">
-				<?php esc_html_e( 'Drag a booth to move it; the corner handle resizes it (Shift keeps proportions, Alt turns off grid snapping). Rotation: round handle above the booth (Shift = 15° steps), keys [ ] by 1° (Shift by 15°) or the “Rotation” field. Several booths: Shift + click or drag on empty space, Ctrl+A selects all; the handle above a group rotates it. Pan with Space + drag or the middle mouse button. Keyboard: arrows move (Shift by one grid cell), Delete removes, Ctrl+D duplicates the shape, Ctrl+Shift+D copies with exhibitor, Ctrl+Z undoes, Esc deselects. Ctrl + mouse wheel zooms. “Draw hall” lets you draw walls and rooms (Shift = 45° angles, Alt = no snapping); double-click a drawn element to edit its shape, size, position, rotation, color, name and order. Save with “Publish” / “Update”.', 'booth-plan' ); ?>
+				<?php esc_html_e( 'Drag a booth to move it; the corner handle resizes it (Shift keeps proportions, Alt turns off grid snapping). Rotation: round handle above the booth (Shift = 15° steps), keys [ ] by 1° (Shift by 15°) or the “Rotation” field. Several booths: Shift + click or drag on empty space, Ctrl+A selects all; the handle above a group rotates it. Pan with Space + drag or the middle mouse button. Keyboard: arrows move (Shift by one grid cell), Delete removes, Ctrl+D duplicates the shape, Ctrl+Shift+D copies with exhibitor, Ctrl+Z undoes, Esc deselects. Ctrl + mouse wheel zooms. “Draw hall” lets you draw walls and rooms (Shift = 45° angles, Alt = no snapping); double-click a drawn element to edit its shape, size, position, rotation, color, name and order. Save with “Publish” / “Update”.', 'expo-floor-plan' ); ?>
 			</p>
 
 			<input type="hidden" name="booth_plan_data" id="bplan-data" value="">
-			<noscript><p><?php esc_html_e( 'The plan editor requires JavaScript.', 'booth-plan' ); ?></p></noscript>
+			<noscript><p><?php esc_html_e( 'The plan editor requires JavaScript.', 'expo-floor-plan' ); ?></p></noscript>
 		</div>
 		<?php
 	}
@@ -425,40 +427,40 @@ class BoothPlan_Admin {
 		$code = '[booth_plan id="' . (int) $post->ID . '"]';
 		?>
 		<div class="bplan-code">
-			<p><?php esc_html_e( 'Paste this code anywhere on a page: in Divi use a Text or Code module, in Gutenberg the Shortcode block.', 'booth-plan' ); ?></p>
+			<p><?php esc_html_e( 'Paste this code anywhere on a page: in Divi use a Text or Code module, in Gutenberg the Shortcode block.', 'expo-floor-plan' ); ?></p>
 			<div class="bplan-code__row">
-				<input type="text" readonly value="<?php echo esc_attr( $code ); ?>" onfocus="this.select()" aria-label="<?php esc_attr_e( 'Plan code', 'booth-plan' ); ?>">
-				<button type="button" class="button" data-bplan-copy="<?php echo esc_attr( $code ); ?>"><?php esc_html_e( 'Copy', 'booth-plan' ); ?></button>
+				<input type="text" readonly value="<?php echo esc_attr( $code ); ?>" onfocus="this.select()" aria-label="<?php esc_attr_e( 'Plan code', 'expo-floor-plan' ); ?>">
+				<button type="button" class="button" data-bplan-copy="<?php echo esc_attr( $code ); ?>"><?php esc_html_e( 'Copy', 'expo-floor-plan' ); ?></button>
 			</div>
 			<?php if ( 'publish' !== $post->post_status ) : ?>
-				<p class="bplan-code__note"><?php esc_html_e( 'The plan will appear on the page once published.', 'booth-plan' ); ?></p>
+				<p class="bplan-code__note"><?php esc_html_e( 'The plan will appear on the page once published.', 'expo-floor-plan' ); ?></p>
 			<?php endif; ?>
 
 			<details class="bplan-code__more">
-				<summary><?php esc_html_e( 'More shortcode options', 'booth-plan' ); ?></summary>
-				<p><?php esc_html_e( 'Add attributes to change the look in one place only:', 'booth-plan' ); ?></p>
+				<summary><?php esc_html_e( 'More shortcode options', 'expo-floor-plan' ); ?></summary>
+				<p><?php esc_html_e( 'Add attributes to change the look in one place only:', 'expo-floor-plan' ); ?></p>
 				<ul>
-					<li><code>labels="number"</code> — <?php esc_html_e( 'numbers only (or “none”, “full”)', 'booth-plan' ); ?></li>
-					<li><code>list="no"</code> — <?php esc_html_e( 'no exhibitor list below the plan', 'booth-plan' ); ?></li>
-					<li><code>full_screen="no"</code> — <?php esc_html_e( 'no full screen button', 'booth-plan' ); ?></li>
-					<li><code>height="70vh"</code> — <?php esc_html_e( 'maximum plan height', 'booth-plan' ); ?></li>
-					<li><code>align="left"</code> — <?php esc_html_e( 'labels on booths (left, center, right)', 'booth-plan' ); ?></li>
-					<li><code>description_align="center"</code> — <?php esc_html_e( 'text in the exhibitor description', 'booth-plan' ); ?></li>
-					<li><code>view="3d"</code> — <?php esc_html_e( '3D illustration view (or “flat”)', 'booth-plan' ); ?></li>
-					<li><code>label_rotation="vertical"</code> — <?php esc_html_e( 'auto, horizontal, vertical, diagonal, diagonal-down, along', 'booth-plan' ); ?></li>
+					<li><code>labels="number"</code> — <?php esc_html_e( 'numbers only (or “none”, “full”)', 'expo-floor-plan' ); ?></li>
+					<li><code>list="no"</code> — <?php esc_html_e( 'no exhibitor list below the plan', 'expo-floor-plan' ); ?></li>
+					<li><code>full_screen="no"</code> — <?php esc_html_e( 'no full screen button', 'expo-floor-plan' ); ?></li>
+					<li><code>height="70vh"</code> — <?php esc_html_e( 'maximum plan height', 'expo-floor-plan' ); ?></li>
+					<li><code>align="left"</code> — <?php esc_html_e( 'labels on booths (left, center, right)', 'expo-floor-plan' ); ?></li>
+					<li><code>description_align="center"</code> — <?php esc_html_e( 'text in the exhibitor description', 'expo-floor-plan' ); ?></li>
+					<li><code>view="3d"</code> — <?php esc_html_e( '3D illustration view (or “flat”)', 'expo-floor-plan' ); ?></li>
+					<li><code>label_rotation="vertical"</code> — <?php esc_html_e( 'auto, horizontal, vertical, diagonal, diagonal-down, along', 'expo-floor-plan' ); ?></li>
 				</ul>
-				<p><?php esc_html_e( 'Example:', 'booth-plan' ); ?> <code>[booth_plan id="<?php echo (int) $post->ID; ?>" labels="number" height="80vh"]</code></p>
+				<p><?php esc_html_e( 'Example:', 'expo-floor-plan' ); ?> <code>[booth_plan id="<?php echo (int) $post->ID; ?>" labels="number" height="80vh"]</code></p>
 			</details>
 
 			<?php if ( 'publish' === $post->post_status ) : ?>
 				<?php $url = get_permalink( $post ); ?>
 				<p class="bplan-code__page">
-					<strong><?php esc_html_e( 'Standalone plan page', 'booth-plan' ); ?></strong><br>
-					<?php esc_html_e( 'Full screen without menu and footer, for a TV at the entrance or a QR code.', 'booth-plan' ); ?><br>
-					<a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open plan page', 'booth-plan' ); ?></a>
-					<br><button type="button" class="button-link" data-bplan-copy="<?php echo esc_attr( $url ); ?>"><?php esc_html_e( 'Copy address', 'booth-plan' ); ?></button>
+					<strong><?php esc_html_e( 'Standalone plan page', 'expo-floor-plan' ); ?></strong><br>
+					<?php esc_html_e( 'Full screen without menu and footer, for a TV at the entrance or a QR code.', 'expo-floor-plan' ); ?><br>
+					<a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open plan page', 'expo-floor-plan' ); ?></a>
+					<br><button type="button" class="button-link" data-bplan-copy="<?php echo esc_attr( $url ); ?>"><?php esc_html_e( 'Copy address', 'expo-floor-plan' ); ?></button>
 				</p>
-				<p class="bplan-code__note"><?php esc_html_e( 'Add ?booth=12 to the address so the plan opens on that booth (e.g. a QR code at the booth).', 'booth-plan' ); ?></p>
+				<p class="bplan-code__note"><?php esc_html_e( 'Add ?booth=12 to the address so the plan opens on that booth (e.g. a QR code at the booth).', 'expo-floor-plan' ); ?></p>
 			<?php endif; ?>
 		</div>
 		<?php
@@ -469,51 +471,51 @@ class BoothPlan_Admin {
 		?>
 		<div class="bplan-opts">
 			<p>
-				<label for="bplan-opt-labels"><strong><?php esc_html_e( 'Booth labels', 'booth-plan' ); ?></strong></label><br>
+				<label for="bplan-opt-labels"><strong><?php esc_html_e( 'Booth labels', 'expo-floor-plan' ); ?></strong></label><br>
 				<select id="bplan-opt-labels" name="booth_plan_opts[labels]">
-					<option value="both" <?php selected( $opts['labels'], 'both' ); ?>><?php esc_html_e( 'Number and exhibitor name', 'booth-plan' ); ?></option>
-					<option value="num" <?php selected( $opts['labels'], 'num' ); ?>><?php esc_html_e( 'Number only', 'booth-plan' ); ?></option>
-					<option value="none" <?php selected( $opts['labels'], 'none' ); ?>><?php esc_html_e( 'No labels', 'booth-plan' ); ?></option>
+					<option value="both" <?php selected( $opts['labels'], 'both' ); ?>><?php esc_html_e( 'Number and exhibitor name', 'expo-floor-plan' ); ?></option>
+					<option value="num" <?php selected( $opts['labels'], 'num' ); ?>><?php esc_html_e( 'Number only', 'expo-floor-plan' ); ?></option>
+					<option value="none" <?php selected( $opts['labels'], 'none' ); ?>><?php esc_html_e( 'No labels', 'expo-floor-plan' ); ?></option>
 				</select>
 			</p>
 			<?php
 			$aligns = array(
-				'left'   => __( 'Left', 'booth-plan' ),
-				'center' => __( 'Center', 'booth-plan' ),
-				'right'  => __( 'Right', 'booth-plan' ),
+				'left'   => __( 'Left', 'expo-floor-plan' ),
+				'center' => __( 'Center', 'expo-floor-plan' ),
+				'right'  => __( 'Right', 'expo-floor-plan' ),
 			);
 			?>
 			<p>
-				<label for="bplan-opt-view"><strong><?php esc_html_e( 'Plan view', 'booth-plan' ); ?></strong></label><br>
+				<label for="bplan-opt-view"><strong><?php esc_html_e( 'Plan view', 'expo-floor-plan' ); ?></strong></label><br>
 				<select id="bplan-opt-view" name="booth_plan_opts[view]">
-					<option value="flat" <?php selected( $opts['view'], 'flat' ); ?>><?php esc_html_e( 'Flat (from above)', 'booth-plan' ); ?></option>
-					<option value="3d" <?php selected( $opts['view'], '3d' ); ?>><?php esc_html_e( '3D illustration (isometric)', 'booth-plan' ); ?></option>
+					<option value="flat" <?php selected( $opts['view'], 'flat' ); ?>><?php esc_html_e( 'Flat (from above)', 'expo-floor-plan' ); ?></option>
+					<option value="3d" <?php selected( $opts['view'], '3d' ); ?>><?php esc_html_e( '3D illustration (isometric)', 'expo-floor-plan' ); ?></option>
 				</select>
-				<span class="description"><?php esc_html_e( 'In 3D view taken booths are solid blocks and free ones are floor markings. The editor always shows the plan from above; you will see the 3D view on the page after saving.', 'booth-plan' ); ?></span>
+				<span class="description"><?php esc_html_e( 'In 3D view taken booths are solid blocks and free ones are floor markings. The editor always shows the plan from above; you will see the 3D view on the page after saving.', 'expo-floor-plan' ); ?></span>
 			</p>
 			<p>
-				<label for="bplan-opt-num-pos"><strong><?php esc_html_e( 'Booth number on the plan', 'booth-plan' ); ?></strong></label><br>
+				<label for="bplan-opt-num-pos"><strong><?php esc_html_e( 'Booth number on the plan', 'expo-floor-plan' ); ?></strong></label><br>
 				<select id="bplan-opt-num-pos" name="booth_plan_opts[num_pos]">
-					<option value="above" <?php selected( $opts['num_pos'], 'above' ); ?>><?php esc_html_e( 'Above the name (larger)', 'booth-plan' ); ?></option>
-					<option value="inline" <?php selected( $opts['num_pos'], 'inline' ); ?>><?php esc_html_e( 'Before the name, on the same line', 'booth-plan' ); ?></option>
+					<option value="above" <?php selected( $opts['num_pos'], 'above' ); ?>><?php esc_html_e( 'Above the name (larger)', 'expo-floor-plan' ); ?></option>
+					<option value="inline" <?php selected( $opts['num_pos'], 'inline' ); ?>><?php esc_html_e( 'Before the name, on the same line', 'expo-floor-plan' ); ?></option>
 				</select>
 			</p>
 			<p>
-				<label for="bplan-opt-lrot"><strong><?php esc_html_e( 'Label rotation on booths', 'booth-plan' ); ?></strong></label><br>
+				<label for="bplan-opt-lrot"><strong><?php esc_html_e( 'Label rotation on booths', 'expo-floor-plan' ); ?></strong></label><br>
 				<select id="bplan-opt-lrot" name="booth_plan_opts[label_rot]">
 					<?php foreach ( self::label_rot_names() as $k => $label ) : ?>
 						<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $opts['label_rot'], $k ); ?>><?php echo esc_html( $label ); ?></option>
 					<?php endforeach; ?>
 				</select>
-				<span class="description"><?php esc_html_e( 'Automatic: the label rotates with the booth (always readable, never upside down). An unrotated booth has a horizontal label, and if it would be too small, vertical or diagonal, so all names keep the same size.', 'booth-plan' ); ?></span>
+				<span class="description"><?php esc_html_e( 'Automatic: the label rotates with the booth (always readable, never upside down). An unrotated booth has a horizontal label, and if it would be too small, vertical or diagonal, so all names keep the same size.', 'expo-floor-plan' ); ?></span>
 			</p>
 			<fieldset class="bplan-opts__group">
-				<legend><strong><?php esc_html_e( 'Title and description', 'booth-plan' ); ?></strong></legend>
+				<legend><strong><?php esc_html_e( 'Title and description', 'expo-floor-plan' ); ?></strong></legend>
 				<?php
 				$fonts = BoothPlan_Data::font_stacks();
 				foreach ( array(
-					'title' => array( __( 'Title font', 'booth-plan' ), __( 'exhibitor names on the plan and in the description, numbers, list headings', 'booth-plan' ), 10, 60 ),
-					'desc'  => array( __( 'Description font', 'booth-plan' ), __( 'exhibitor description, exhibitor list, link', 'booth-plan' ), 10, 36 ),
+					'title' => array( __( 'Title font', 'expo-floor-plan' ), __( 'exhibitor names on the plan and in the description, numbers, list headings', 'expo-floor-plan' ), 10, 60 ),
+					'desc'  => array( __( 'Description font', 'expo-floor-plan' ), __( 'exhibitor description, exhibitor list, link', 'expo-floor-plan' ), 10, 36 ),
 				) as $part => $cfg ) :
 					?>
 					<label for="bplan-opt-font-<?php echo esc_attr( $part ); ?>"><?php echo esc_html( $cfg[0] ); ?></label>
@@ -523,47 +525,47 @@ class BoothPlan_Admin {
 						<?php endforeach; ?>
 					</select>
 					<span class="bplan-opts__custom" data-font-custom="<?php echo esc_attr( $part ); ?>" <?php echo 'custom' === $opts[ 'font_' . $part ] ? '' : 'hidden'; ?>>
-						<input type="text" id="bplan-opt-font-<?php echo esc_attr( $part ); ?>-custom" name="booth_plan_opts[font_<?php echo esc_attr( $part ); ?>_custom]" value="<?php echo esc_attr( $opts[ 'font_' . $part . '_custom' ] ); ?>" placeholder="<?php esc_attr_e( 'e.g. Poppins', 'booth-plan' ); ?>" class="widefat">
+						<input type="text" id="bplan-opt-font-<?php echo esc_attr( $part ); ?>-custom" name="booth_plan_opts[font_<?php echo esc_attr( $part ); ?>_custom]" value="<?php echo esc_attr( $opts[ 'font_' . $part . '_custom' ] ); ?>" placeholder="<?php esc_attr_e( 'e.g. Poppins', 'expo-floor-plan' ); ?>" class="widefat">
 					</span>
 					<label for="bplan-opt-size-<?php echo esc_attr( $part ); ?>" class="bplan-opts__inline">
-						<?php echo esc_html( 'title' === $part ? __( 'Title size in the description', 'booth-plan' ) : __( 'Description size', 'booth-plan' ) ); ?>
-						<input type="number" id="bplan-opt-size-<?php echo esc_attr( $part ); ?>" name="booth_plan_opts[size_<?php echo esc_attr( $part ); ?>]" value="<?php echo esc_attr( $opts[ 'size_' . $part ] ); ?>" min="<?php echo (int) $cfg[2]; ?>" max="<?php echo (int) $cfg[3]; ?>" step="1" placeholder="<?php esc_attr_e( 'auto', 'booth-plan' ); ?>"> px
+						<?php echo esc_html( 'title' === $part ? __( 'Title size in the description', 'expo-floor-plan' ) : __( 'Description size', 'expo-floor-plan' ) ); ?>
+						<input type="number" id="bplan-opt-size-<?php echo esc_attr( $part ); ?>" name="booth_plan_opts[size_<?php echo esc_attr( $part ); ?>]" value="<?php echo esc_attr( $opts[ 'size_' . $part ] ); ?>" min="<?php echo (int) $cfg[2]; ?>" max="<?php echo (int) $cfg[3]; ?>" step="1" placeholder="<?php esc_attr_e( 'auto', 'expo-floor-plan' ); ?>"> px
 					</label>
 					<span class="description bplan-opts__note"><?php echo esc_html( $cfg[1] ); ?></span>
 				<?php endforeach; ?>
-				<span class="description"><?php esc_html_e( 'Empty size = automatic, depending on the screen. Booth labels size themselves. System fonts are not loaded from external servers; “Custom” works if the theme already loads that font.', 'booth-plan' ); ?></span>
+				<span class="description"><?php esc_html_e( 'Empty size = automatic, depending on the screen. Booth labels size themselves. System fonts are not loaded from external servers; “Custom” works if the theme already loads that font.', 'expo-floor-plan' ); ?></span>
 			</fieldset>
 			<fieldset class="bplan-opts__group">
-				<legend><strong><?php esc_html_e( 'Exhibitor description and logo', 'booth-plan' ); ?></strong></legend>
-				<label for="bplan-opt-card-layout"><?php esc_html_e( 'Description layout', 'booth-plan' ); ?></label>
+				<legend><strong><?php esc_html_e( 'Exhibitor description and logo', 'expo-floor-plan' ); ?></strong></legend>
+				<label for="bplan-opt-card-layout"><?php esc_html_e( 'Description layout', 'expo-floor-plan' ); ?></label>
 				<select id="bplan-opt-card-layout" name="booth_plan_opts[card_layout]">
-					<option value="vertical" <?php selected( $opts['card_layout'], 'vertical' ); ?>><?php esc_html_e( 'Vertical (stacked)', 'booth-plan' ); ?></option>
-					<option value="horizontal" <?php selected( $opts['card_layout'], 'horizontal' ); ?>><?php esc_html_e( 'Horizontal (logo left, text right)', 'booth-plan' ); ?></option>
+					<option value="vertical" <?php selected( $opts['card_layout'], 'vertical' ); ?>><?php esc_html_e( 'Vertical (stacked)', 'expo-floor-plan' ); ?></option>
+					<option value="horizontal" <?php selected( $opts['card_layout'], 'horizontal' ); ?>><?php esc_html_e( 'Horizontal (logo left, text right)', 'expo-floor-plan' ); ?></option>
 				</select>
-				<label for="bplan-opt-logo-pos"><?php esc_html_e( 'Logo in vertical layout', 'booth-plan' ); ?></label>
+				<label for="bplan-opt-logo-pos"><?php esc_html_e( 'Logo in vertical layout', 'expo-floor-plan' ); ?></label>
 				<select id="bplan-opt-logo-pos" name="booth_plan_opts[logo_pos]">
-					<option value="side" <?php selected( $opts['logo_pos'], 'side' ); ?>><?php esc_html_e( 'Next to the title', 'booth-plan' ); ?></option>
-					<option value="above" <?php selected( $opts['logo_pos'], 'above' ); ?>><?php esc_html_e( 'Above the description', 'booth-plan' ); ?></option>
+					<option value="side" <?php selected( $opts['logo_pos'], 'side' ); ?>><?php esc_html_e( 'Next to the title', 'expo-floor-plan' ); ?></option>
+					<option value="above" <?php selected( $opts['logo_pos'], 'above' ); ?>><?php esc_html_e( 'Above the description', 'expo-floor-plan' ); ?></option>
 				</select>
-				<label for="bplan-opt-logo-fit"><?php esc_html_e( 'In a 1:1 square', 'booth-plan' ); ?></label>
+				<label for="bplan-opt-logo-fit"><?php esc_html_e( 'In a 1:1 square', 'expo-floor-plan' ); ?></label>
 				<select id="bplan-opt-logo-fit" name="booth_plan_opts[logo_fit]">
-					<option value="contain" <?php selected( $opts['logo_fit'], 'contain' ); ?>><?php esc_html_e( 'Whole logo, with margin', 'booth-plan' ); ?></option>
-					<option value="cover" <?php selected( $opts['logo_fit'], 'cover' ); ?>><?php esc_html_e( 'Fill the square (crop edges)', 'booth-plan' ); ?></option>
+					<option value="contain" <?php selected( $opts['logo_fit'], 'contain' ); ?>><?php esc_html_e( 'Whole logo, with margin', 'expo-floor-plan' ); ?></option>
+					<option value="cover" <?php selected( $opts['logo_fit'], 'cover' ); ?>><?php esc_html_e( 'Fill the square (crop edges)', 'expo-floor-plan' ); ?></option>
 				</select>
-				<label for="bplan-opt-logo-size" class="bplan-opts__inline"><?php esc_html_e( 'Square size', 'booth-plan' ); ?>
-					<input type="number" id="bplan-opt-logo-size" name="booth_plan_opts[logo_size]" value="<?php echo esc_attr( $opts['logo_size'] ); ?>" min="24" max="320" step="1" placeholder="<?php esc_attr_e( 'auto', 'booth-plan' ); ?>"> px
+				<label for="bplan-opt-logo-size" class="bplan-opts__inline"><?php esc_html_e( 'Square size', 'expo-floor-plan' ); ?>
+					<input type="number" id="bplan-opt-logo-size" name="booth_plan_opts[logo_size]" value="<?php echo esc_attr( $opts['logo_size'] ); ?>" min="24" max="320" step="1" placeholder="<?php esc_attr_e( 'auto', 'expo-floor-plan' ); ?>"> px
 				</label>
-				<span class="description"><?php esc_html_e( 'The logo always sits in a square, whatever the file proportions. Automatic: 52 px next to the title, 112 px above the description.', 'booth-plan' ); ?></span>
+				<span class="description"><?php esc_html_e( 'The logo always sits in a square, whatever the file proportions. Automatic: 52 px next to the title, 112 px above the description.', 'expo-floor-plan' ); ?></span>
 			</fieldset>
 			<fieldset class="bplan-opts__align">
-				<legend><strong><?php esc_html_e( 'Text alignment', 'booth-plan' ); ?></strong></legend>
-				<label for="bplan-opt-align"><?php esc_html_e( 'On booths', 'booth-plan' ); ?></label>
+				<legend><strong><?php esc_html_e( 'Text alignment', 'expo-floor-plan' ); ?></strong></legend>
+				<label for="bplan-opt-align"><?php esc_html_e( 'On booths', 'expo-floor-plan' ); ?></label>
 				<select id="bplan-opt-align" name="booth_plan_opts[align]">
 					<?php foreach ( $aligns as $k => $label ) : ?>
 						<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $opts['align'], $k ); ?>><?php echo esc_html( $label ); ?></option>
 					<?php endforeach; ?>
 				</select>
-				<label for="bplan-opt-card-align"><?php esc_html_e( 'In the exhibitor description', 'booth-plan' ); ?></label>
+				<label for="bplan-opt-card-align"><?php esc_html_e( 'In the exhibitor description', 'expo-floor-plan' ); ?></label>
 				<select id="bplan-opt-card-align" name="booth_plan_opts[card_align]">
 					<?php foreach ( $aligns as $k => $label ) : ?>
 						<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $opts['card_align'], $k ); ?>><?php echo esc_html( $label ); ?></option>
@@ -572,23 +574,23 @@ class BoothPlan_Admin {
 			</fieldset>
 			<p>
 				<input type="hidden" name="booth_plan_opts[list]" value="0">
-				<label><input type="checkbox" name="booth_plan_opts[list]" value="1" <?php checked( $opts['list'] ); ?>> <?php esc_html_e( 'Exhibitor list with search', 'booth-plan' ); ?></label>
+				<label><input type="checkbox" name="booth_plan_opts[list]" value="1" <?php checked( $opts['list'] ); ?>> <?php esc_html_e( 'Exhibitor list with search', 'expo-floor-plan' ); ?></label>
 			</p>
 			<p>
 				<input type="hidden" name="booth_plan_opts[scalebar]" value="0">
-				<label><input type="checkbox" name="booth_plan_opts[scalebar]" value="1" <?php checked( $opts['scalebar'] ); ?>> <?php esc_html_e( 'Scale bar (e.g. “10 m”) on the plan', 'booth-plan' ); ?></label><br>
+				<label><input type="checkbox" name="booth_plan_opts[scalebar]" value="1" <?php checked( $opts['scalebar'] ); ?>> <?php esc_html_e( 'Scale bar (e.g. “10 m”) on the plan', 'expo-floor-plan' ); ?></label><br>
 				<input type="hidden" name="booth_plan_opts[dims]" value="0">
-				<label><input type="checkbox" name="booth_plan_opts[dims]" value="1" <?php checked( $opts['dims'] ); ?>> <?php esc_html_e( 'Booth dimensions in the description (e.g. 3 × 2 m, 6 m²)', 'booth-plan' ); ?></label>
-				<span class="description" style="display:block"><?php esc_html_e( 'Works when the plan has a scale in metres.', 'booth-plan' ); ?></span>
+				<label><input type="checkbox" name="booth_plan_opts[dims]" value="1" <?php checked( $opts['dims'] ); ?>> <?php esc_html_e( 'Booth dimensions in the description (e.g. 3 × 2 m, 6 m²)', 'expo-floor-plan' ); ?></label>
+				<span class="description" style="display:block"><?php esc_html_e( 'Works when the plan has a scale in metres.', 'expo-floor-plan' ); ?></span>
 			</p>
 			<p>
 				<input type="hidden" name="booth_plan_opts[fullscreen]" value="0">
-				<label><input type="checkbox" name="booth_plan_opts[fullscreen]" value="1" <?php checked( $opts['fullscreen'] ); ?>> <?php esc_html_e( 'Full screen button', 'booth-plan' ); ?></label>
+				<label><input type="checkbox" name="booth_plan_opts[fullscreen]" value="1" <?php checked( $opts['fullscreen'] ); ?>> <?php esc_html_e( 'Full screen button', 'expo-floor-plan' ); ?></label>
 			</p>
 			<p>
-				<label for="bplan-opt-height"><strong><?php esc_html_e( 'Maximum plan height', 'booth-plan' ); ?></strong></label><br>
-				<input type="text" id="bplan-opt-height" name="booth_plan_opts[height]" value="<?php echo esc_attr( $opts['height'] ); ?>" placeholder="<?php esc_attr_e( 'e.g. 75vh or 700px', 'booth-plan' ); ?>" class="widefat">
-				<span class="description"><?php esc_html_e( 'Empty = full width, height follows the drawing proportions.', 'booth-plan' ); ?></span>
+				<label for="bplan-opt-height"><strong><?php esc_html_e( 'Maximum plan height', 'expo-floor-plan' ); ?></strong></label><br>
+				<input type="text" id="bplan-opt-height" name="booth_plan_opts[height]" value="<?php echo esc_attr( $opts['height'] ); ?>" placeholder="<?php esc_attr_e( 'e.g. 75vh or 700px', 'expo-floor-plan' ); ?>" class="widefat">
+				<span class="description"><?php esc_html_e( 'Empty = full width, height follows the drawing proportions.', 'expo-floor-plan' ); ?></span>
 			</p>
 		</div>
 		<?php
@@ -649,21 +651,21 @@ class BoothPlan_Admin {
 
 	public static function title_placeholder( $text, $post ) {
 		if ( $post && BOOTH_PLAN_CPT === $post->post_type ) {
-			return __( 'Plan name (e.g. Main hall)', 'booth-plan' );
+			return __( 'Plan name (e.g. Main hall)', 'expo-floor-plan' );
 		}
 		return $text;
 	}
 
 	public static function messages( $messages ) {
-		$m                          = __( 'Plan saved.', 'booth-plan' );
+		$m                          = __( 'Plan saved.', 'expo-floor-plan' );
 		$messages[ BOOTH_PLAN_CPT ] = array(
 			0  => '',
 			1  => $m,
 			4  => $m,
-			6  => __( 'Plan published. Copy the code from the “Code to embed on a page” box.', 'booth-plan' ),
+			6  => __( 'Plan published. Copy the code from the “Code to embed on a page” box.', 'expo-floor-plan' ),
 			7  => $m,
-			8  => __( 'Plan submitted for review.', 'booth-plan' ),
-			10 => __( 'Plan draft saved.', 'booth-plan' ),
+			8  => __( 'Plan submitted for review.', 'expo-floor-plan' ),
+			10 => __( 'Plan draft saved.', 'expo-floor-plan' ),
 		);
 		return $messages;
 	}
@@ -673,8 +675,8 @@ class BoothPlan_Admin {
 		foreach ( $cols as $k => $v ) {
 			$out[ $k ] = $v;
 			if ( 'title' === $k ) {
-				$out['bplan_booths'] = __( 'Booths', 'booth-plan' );
-				$out['bplan_code']   = __( 'Code', 'booth-plan' );
+				$out['bplan_booths'] = __( 'Booths', 'expo-floor-plan' );
+				$out['bplan_code']   = __( 'Code', 'expo-floor-plan' );
 			}
 		}
 		return $out;
@@ -691,7 +693,7 @@ class BoothPlan_Admin {
 				}
 			}
 			/* translators: 1: taken, 2: all */
-			echo esc_html( sprintf( __( '%1$d of %2$d taken', 'booth-plan' ), $taken, $total ) );
+			echo esc_html( sprintf( __( '%1$d of %2$d taken', 'expo-floor-plan' ), $taken, $total ) );
 		} elseif ( 'bplan_code' === $col ) {
 			echo '<input type="text" readonly class="bplan-col-code" value="' . esc_attr( '[booth_plan id="' . (int) $post_id . '"]' ) . '" onfocus="this.select()" style="width:100%;max-width:230px;font-family:monospace">';
 		}
@@ -767,6 +769,10 @@ class BoothPlan_Admin {
 
 	private static function can_svg() {
 		return function_exists( 'wp_get_current_user' ) && current_user_can( 'unfiltered_html' );
+	}
+
+	public static function svg_clean( $file ) {
+		return self::can_svg() ? BoothPlan_Svg::prefilter( $file ) : $file;
 	}
 
 	public static function svg_mime( $mimes ) {

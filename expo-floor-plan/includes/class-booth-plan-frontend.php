@@ -168,7 +168,7 @@ class BoothPlan_Frontend {
 
 		if ( ! $post || BOOTH_PLAN_CPT !== $post->post_type ) {
 			return current_user_can( 'edit_posts' )
-				? '<p class="bplan-error">' . esc_html__( 'Hall plan: no plan found with this ID. Check the code in the “Hall plans” panel.', 'booth-plan' ) . '</p>'
+				? '<p class="bplan-error">' . esc_html__( 'Hall plan: no plan found with this ID. Check the code in the “Hall plans” panel.', 'expo-floor-plan' ) . '</p>'
 				: '';
 		}
 		if ( 'publish' !== $post->post_status && ! current_user_can( 'edit_post', $post->ID ) ) {
@@ -254,8 +254,8 @@ class BoothPlan_Frontend {
 			}
 
 			$label = trim(
-				( '' !== $b['num'] ? sprintf( __( 'Booth %s', 'booth-plan' ), $b['num'] ) : __( 'Booth', 'booth-plan' ) )
-				. ( '' !== $b['name'] ? ': ' . $b['name'] : ', ' . __( 'free', 'booth-plan' ) )
+				( '' !== $b['num'] ? sprintf( __( 'Booth %s', 'expo-floor-plan' ), $b['num'] ) : __( 'Booth', 'expo-floor-plan' ) )
+				. ( '' !== $b['name'] ? ': ' . $b['name'] : ', ' . __( 'free', 'expo-floor-plan' ) )
 				. ( $b['zone'] && '' !== $zones[ $b['zone'] ]['name'] ? ', ' . $zones[ $b['zone'] ]['name'] : '' )
 			);
 
@@ -351,7 +351,7 @@ class BoothPlan_Frontend {
 
 		$o .= '<div class="bplan-map">';
 		$o .= '<div class="bplan-stage">';
-		$o .= '<svg class="bplan-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="' . implode( ' ', array_map( $f, $vb ) ) . '" preserveAspectRatio="xMidYMid meet" style="aspect-ratio:' . $f( $vb[2] ) . '/' . $f( $vb[3] ) . '" role="group" aria-label="' . esc_attr( sprintf( __( 'Hall plan: %s', 'booth-plan' ), $title ) ) . '">';
+		$o .= '<svg class="bplan-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="' . implode( ' ', array_map( $f, $vb ) ) . '" preserveAspectRatio="xMidYMid meet" style="aspect-ratio:' . $f( $vb[2] ) . '/' . $f( $vb[3] ) . '" role="group" aria-label="' . esc_attr( sprintf( __( 'Hall plan: %s', 'expo-floor-plan' ), $title ) ) . '">';
 
 		$bt    = $data['bgt'] ? $data['bgt'] : array( 'x' => 0, 'y' => 0, 'w' => $W, 'h' => $H );
 		$floor = '<rect class="bplan-board" x="0" y="0" width="' . $f( $W ) . '" height="' . $f( $H ) . '"/>';
@@ -379,12 +379,12 @@ class BoothPlan_Frontend {
 		$o .= '<g class="bplan-booths">' . $svg_booths . '</g>';
 		$o .= '</svg>';
 
-		$o .= '<div class="bplan-controls" role="toolbar" aria-label="' . esc_attr__( 'Plan zoom', 'booth-plan' ) . '">';
-		$o .= '<button type="button" class="bplan-btn" data-act="in" aria-label="' . esc_attr__( 'Zoom in', 'booth-plan' ) . '" title="' . esc_attr__( 'Zoom in', 'booth-plan' ) . '">' . $icons['in'] . '</button>';
-		$o .= '<button type="button" class="bplan-btn" data-act="out" aria-label="' . esc_attr__( 'Zoom out', 'booth-plan' ) . '" title="' . esc_attr__( 'Zoom out', 'booth-plan' ) . '">' . $icons['out'] . '</button>';
-		$o .= '<button type="button" class="bplan-btn" data-act="reset" aria-label="' . esc_attr__( 'Show the whole plan', 'booth-plan' ) . '" title="' . esc_attr__( 'Show the whole plan', 'booth-plan' ) . '">' . $icons['reset'] . '</button>';
+		$o .= '<div class="bplan-controls" role="toolbar" aria-label="' . esc_attr__( 'Plan zoom', 'expo-floor-plan' ) . '">';
+		$o .= '<button type="button" class="bplan-btn" data-act="in" aria-label="' . esc_attr__( 'Zoom in', 'expo-floor-plan' ) . '" title="' . esc_attr__( 'Zoom in', 'expo-floor-plan' ) . '">' . $icons['in'] . '</button>';
+		$o .= '<button type="button" class="bplan-btn" data-act="out" aria-label="' . esc_attr__( 'Zoom out', 'expo-floor-plan' ) . '" title="' . esc_attr__( 'Zoom out', 'expo-floor-plan' ) . '">' . $icons['out'] . '</button>';
+		$o .= '<button type="button" class="bplan-btn" data-act="reset" aria-label="' . esc_attr__( 'Show the whole plan', 'expo-floor-plan' ) . '" title="' . esc_attr__( 'Show the whole plan', 'expo-floor-plan' ) . '">' . $icons['reset'] . '</button>';
 		if ( $opts['fullscreen'] && 'page' !== $mode ) {
-			$o .= '<button type="button" class="bplan-btn" data-act="fs" aria-label="' . esc_attr__( 'Full screen', 'booth-plan' ) . '" title="' . esc_attr__( 'Full screen', 'booth-plan' ) . '">' . $icons['fs'] . '</button>';
+			$o .= '<button type="button" class="bplan-btn" data-act="fs" aria-label="' . esc_attr__( 'Full screen', 'expo-floor-plan' ) . '" title="' . esc_attr__( 'Full screen', 'expo-floor-plan' ) . '">' . $icons['fs'] . '</button>';
 		}
 		$o .= '</div>';
 		$o .= '<div class="bplan-toast" aria-live="polite"></div>';
@@ -394,7 +394,7 @@ class BoothPlan_Frontend {
 		$o .= '</div>'; // .bplan-stage
 
 		$o .= '<div class="bplan-card" hidden></div>';
-		$o .= '<p class="bplan-hint">' . esc_html__( 'Hover over a booth or tap it to see the exhibitor description.', 'booth-plan' ) . '</p>';
+		$o .= '<p class="bplan-hint">' . esc_html__( 'Hover over a booth or tap it to see the exhibitor description.', 'expo-floor-plan' ) . '</p>';
 		$o .= '</div>'; // .bplan-map
 
 		if ( $opts['list'] && $listed ) {
@@ -411,10 +411,10 @@ class BoothPlan_Frontend {
 
 			$o .= '<div class="bplan-list">';
 			$o .= '<div class="bplan-list__head">';
-			$o .= '<h3 class="bplan-list__title">' . esc_html( sprintf( __( 'Exhibitors (%d)', 'booth-plan' ), count( $listed ) ) ) . '</h3>';
-			$o .= '<label class="bplan-search"><span class="bplan-sr">' . esc_html__( 'Search exhibitor, booth number or zone', 'booth-plan' ) . '</span>';
+			$o .= '<h3 class="bplan-list__title">' . esc_html( sprintf( __( 'Exhibitors (%d)', 'expo-floor-plan' ), count( $listed ) ) ) . '</h3>';
+			$o .= '<label class="bplan-search"><span class="bplan-sr">' . esc_html__( 'Search exhibitor, booth number or zone', 'expo-floor-plan' ) . '</span>';
 			$o .= '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
-			$o .= '<input type="search" class="bplan-search__input" placeholder="' . esc_attr__( 'Search exhibitor or number…', 'booth-plan' ) . '" autocomplete="off" enterkeyhint="search"></label>';
+			$o .= '<input type="search" class="bplan-search__input" placeholder="' . esc_attr__( 'Search exhibitor or number…', 'expo-floor-plan' ) . '" autocomplete="off" enterkeyhint="search"></label>';
 			$o .= '</div>';
 			$o .= '<div class="bplan-groups' . ( $grouped ? ' bplan-groups--zoned' : '' ) . '">';
 
@@ -426,14 +426,14 @@ class BoothPlan_Frontend {
 				$o   .= '<section class="bplan-group' . ( $zone ? ' bplan-group--zone' : '' ) . '"' . ( $zone ? ' data-zone="' . esc_attr( $zid ) . '" style="--bplan-zone:' . esc_attr( $zone['color'] ) . '"' : '' ) . '>';
 
 				if ( $zone ) {
-					$zname = '' !== $zone['name'] ? $zone['name'] : __( 'Zone', 'booth-plan' );
-					$o    .= '<h4 class="bplan-group__title"><button type="button" class="bplan-zone" data-zone="' . esc_attr( $zid ) . '" aria-pressed="false" title="' . esc_attr__( 'Show zone on the plan', 'booth-plan' ) . '">';
+					$zname = '' !== $zone['name'] ? $zone['name'] : __( 'Zone', 'expo-floor-plan' );
+					$o    .= '<h4 class="bplan-group__title"><button type="button" class="bplan-zone" data-zone="' . esc_attr( $zid ) . '" aria-pressed="false" title="' . esc_attr__( 'Show zone on the plan', 'expo-floor-plan' ) . '">';
 					$o    .= '<span class="bplan-zone__sw" aria-hidden="true"></span>';
 					$o    .= '<span class="bplan-zone__name">' . esc_html( $zname ) . '</span>';
 					$o    .= '<span class="bplan-zone__count">' . (int) count( $items ) . '</span>';
 					$o    .= '</button></h4>';
 				} elseif ( $grouped ) {
-					$o .= '<h4 class="bplan-group__title bplan-group__title--rest">' . esc_html__( 'Other exhibitors', 'booth-plan' ) . '</h4>';
+					$o .= '<h4 class="bplan-group__title bplan-group__title--rest">' . esc_html__( 'Other exhibitors', 'expo-floor-plan' ) . '</h4>';
 				}
 
 				$o .= '<ul class="bplan-list__items">';
@@ -441,14 +441,14 @@ class BoothPlan_Frontend {
 					$tc = BoothPlan_Data::text_color( $b['color'] );
 					$o .= '<li><button type="button" class="bplan-item" data-id="' . esc_attr( $b['id'] ) . '">';
 					$o .= '<span class="bplan-item__num" style="background:' . esc_attr( $b['color'] ) . ';color:' . esc_attr( $tc ) . '">' . esc_html( '' !== $b['num'] ? $b['num'] : '•' ) . '</span>';
-					$o .= '<span class="bplan-item__name">' . esc_html( '' !== $b['name'] ? $b['name'] : __( 'Free booth', 'booth-plan' ) ) . '</span>';
+					$o .= '<span class="bplan-item__name">' . esc_html( '' !== $b['name'] ? $b['name'] : __( 'Free booth', 'expo-floor-plan' ) ) . '</span>';
 					$o .= '</button></li>';
 				}
 				$o .= '</ul></section>';
 			}
 
 			$o .= '</div>';
-			$o .= '<p class="bplan-list__empty" hidden>' . esc_html__( 'No results. Check the spelling or type a booth number.', 'booth-plan' ) . '</p>';
+			$o .= '<p class="bplan-list__empty" hidden>' . esc_html__( 'No results. Check the spelling or type a booth number.', 'expo-floor-plan' ) . '</p>';
 			$o .= '</div>';
 		}
 
