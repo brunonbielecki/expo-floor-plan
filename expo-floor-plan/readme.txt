@@ -3,7 +3,7 @@ Contributors: brunonbielecki
 Tags: floor plan, booth, exhibition, trade show, event
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 1.16.2
+Stable tag: 1.0.0
 License: GPLv2 or later
 
 Interactive exhibition floor plan for trade shows, fairs and festivals.
@@ -29,11 +29,5 @@ Interactive exhibition floor plan for trade shows, fairs and festivals.
 
 == Changelog ==
 
-= 1.16.2 =
-* Credit shown in the plugin list and on the Hall plans screens.
-
-= 1.16.1 =
-* Author details updated.
-
-= 1.16.0 =
-* First public release, free with all features. Free booths no longer count as exhibitors. Zoom buttons moved below the plan on phones.
+= 1.0.0 =
+* First official version. Idea: Brunon Bielecki, code written with Claude.

@@ -45,7 +45,7 @@ Requires WordPress 5.8+ and PHP 7.4+.
 
 ## Status
 
-Version 1.16.2 has been checked in a test environment, not yet on a live WordPress site, so try it on a staging site first. Bug reports are welcome in Issues.
+Version 1.0.0 has been checked in a test environment, not yet on a live WordPress site, so try it on a staging site first. Bug reports are welcome in Issues.
 
 ## Support
 
