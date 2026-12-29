@@ -2,7 +2,7 @@
 
 **[▶ Try it in your browser, no install / Wypróbuj bez instalacji](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/brunonbielecki/expo-floor-plan/main/demo/blueprint.json)**
 
-Made by Brunon Bielecki
+Made by Brunon Bielecki · [brunonbielecki@gmail.com](mailto:brunonbielecki@gmail.com)
 
 **Create your own booth plan for trade fairs, exhibitions and other events.** Plan the stands for your exhibitors, add your own hall drawing, set real booth sizes to scale and see it all in 3D. Have fun!
 
