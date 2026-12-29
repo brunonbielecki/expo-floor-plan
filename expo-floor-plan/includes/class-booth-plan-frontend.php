@@ -168,7 +168,7 @@ class BoothPlan_Frontend {
 
 		if ( ! $post || BOOTH_PLAN_CPT !== $post->post_type ) {
 			return current_user_can( 'edit_posts' )
-				? '<p class="bplan-error">' . esc_html__( 'Booth plan: no plan found with this ID. Check the code in the “Booth plans” panel.', 'booth-plan' ) . '</p>'
+				? '<p class="bplan-error">' . esc_html__( 'Hall plan: no plan found with this ID. Check the code in the “Hall plans” panel.', 'booth-plan' ) . '</p>'
 				: '';
 		}
 		if ( 'publish' !== $post->post_status && ! current_user_can( 'edit_post', $post->ID ) ) {
@@ -351,7 +351,7 @@ class BoothPlan_Frontend {
 
 		$o .= '<div class="bplan-map">';
 		$o .= '<div class="bplan-stage">';
-		$o .= '<svg class="bplan-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="' . implode( ' ', array_map( $f, $vb ) ) . '" preserveAspectRatio="xMidYMid meet" style="aspect-ratio:' . $f( $vb[2] ) . '/' . $f( $vb[3] ) . '" role="group" aria-label="' . esc_attr( sprintf( __( 'Booth plan: %s', 'booth-plan' ), $title ) ) . '">';
+		$o .= '<svg class="bplan-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="' . implode( ' ', array_map( $f, $vb ) ) . '" preserveAspectRatio="xMidYMid meet" style="aspect-ratio:' . $f( $vb[2] ) . '/' . $f( $vb[3] ) . '" role="group" aria-label="' . esc_attr( sprintf( __( 'Hall plan: %s', 'booth-plan' ), $title ) ) . '">';
 
 		$bt    = $data['bgt'] ? $data['bgt'] : array( 'x' => 0, 'y' => 0, 'w' => $W, 'h' => $H );
 		$floor = '<rect class="bplan-board" x="0" y="0" width="' . $f( $W ) . '" height="' . $f( $H ) . '"/>';

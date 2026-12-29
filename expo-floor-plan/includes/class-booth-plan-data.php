@@ -18,16 +18,16 @@ class BoothPlan_Data {
 	const LABEL_ROTS = array( 'auto', 'h', 'v', 'd', 'd2', 'along' );
 
 	/**
-	 * Register the “Booth plans” post type.
+	 * Register the “Hall plans” post type.
 	 */
 	public static function register_post_type() {
 		register_post_type(
 			BOOTH_PLAN_CPT,
 			array(
 				'labels'              => array(
-					'name'               => __( 'Booth plans', 'booth-plan' ),
-					'singular_name'      => __( 'Booth plan', 'booth-plan' ),
-					'menu_name'          => __( 'Booth plans', 'booth-plan' ),
+					'name'               => __( 'Hall plans', 'booth-plan' ),
+					'singular_name'      => __( 'Hall plan', 'booth-plan' ),
+					'menu_name'          => __( 'Hall plans', 'booth-plan' ),
 					'add_new'            => __( 'Add plan', 'booth-plan' ),
 					'add_new_item'       => __( 'Add new plan', 'booth-plan' ),
 					'edit_item'          => __( 'Edit plan', 'booth-plan' ),

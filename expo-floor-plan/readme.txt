@@ -1,9 +1,9 @@
-=== Booth Plan ===
+=== Expo Floor Plan ===
 Contributors: tbmedia
 Tags: floor plan, booth, exhibition, trade show, event
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 1.15.0
+Stable tag: 1.16.0
 License: GPLv2 or later
 
 Interactive exhibition floor plan for trade shows, fairs and festivals.
@@ -24,10 +24,10 @@ Interactive exhibition floor plan for trade shows, fairs and festivals.
 == Installation ==
 
 1. Upload the ZIP in Plugins > Add New > Upload Plugin and activate it.
-2. Open "Booth plans", add a plan and publish it.
+2. Open "Hall plans", add a plan and publish it.
 3. Paste the shortcode [booth_plan id="12"] on any page.
 
 == Changelog ==
 
-= 1.15.0 =
+= 1.16.0 =
 * First public release, free with all features. Free booths no longer count as exhibitors. Zoom buttons moved below the plan on phones.
