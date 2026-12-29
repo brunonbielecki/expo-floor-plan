@@ -2,6 +2,18 @@
 
 **Create your own booth plan for trade fairs, exhibitions and other events.** Plan the stands for your exhibitors, add your own hall drawing, set real booth sizes to scale and see it all in 3D. Have fun!
 
+**Polski:** Stwórz własny plan stoisk na targi, wystawy i inne wydarzenia. Zaplanuj miejsca dla wystawców, dodaj własny rysunek hali, ustaw rzeczywiste wymiary stoisk w skali i zobacz wszystko w 3D. Miłej zabawy!
+
+**Deutsch:** Erstelle deinen eigenen Standplan für Messen, Ausstellungen und andere Veranstaltungen. Plane die Stände deiner Aussteller, lade deinen Hallenplan hoch, lege echte Standmaße maßstabsgetreu fest und sieh alles in 3D. Viel Spaß!
+
+**Français :** Créez votre propre plan de stands pour salons, expositions et autres événements. Placez vos exposants, ajoutez le dessin de votre hall, définissez les dimensions réelles des stands à l’échelle et visualisez le tout en 3D. Amusez-vous bien !
+
+**Español:** Crea tu propio plano de estands para ferias, exposiciones y otros eventos. Organiza los espacios de tus expositores, añade el dibujo de tu pabellón, define las medidas reales de los estands a escala y míralo todo en 3D. ¡Que te diviertas!
+
+**Italiano:** Crea la tua planimetria degli stand per fiere, mostre e altri eventi. Organizza gli spazi degli espositori, aggiungi il disegno del tuo padiglione, imposta le misure reali degli stand in scala e guarda tutto in 3D. Buon divertimento!
+
+**中文：** 为展会、展览及其他活动制作您自己的展位平面图。规划参展商的展位，添加您的展馆图纸，按比例设置展位的实际尺寸，并以 3D 方式查看全部内容。祝您使用愉快！
+
 ![Floor plan with exhibitor list](screenshots/floor-plan.png)
 
 ## Features
