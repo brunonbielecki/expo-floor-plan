@@ -45,7 +45,7 @@ Requires WordPress 5.8+ and PHP 7.4+.
 
 ## Status
 
-Version 1.16.0 has been checked in a test environment, not yet on a live WordPress site, so try it on a staging site first. Bug reports are welcome in Issues.
+Version 1.16.1 has been checked in a test environment, not yet on a live WordPress site, so try it on a staging site first. Bug reports are welcome in Issues.
 
 ## Support
 
@@ -55,4 +55,4 @@ Expo Floor Plan is free. If it helps your event, you can support its development
 
 ## License
 
-GPL-2.0-or-later. Made by TBmedia.pl.
+GPL-2.0-or-later. Made by Brunon Bielecki (brunonbielecki@gmail.com).

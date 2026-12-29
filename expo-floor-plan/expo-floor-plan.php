@@ -2,10 +2,11 @@
 /**
  * Plugin Name:       Expo Floor Plan
  * Description:       Interactive exhibition floor plan with hall drawing tools, zones, layers, 3D view and standalone page.
- * Version:           1.16.0
+ * Version:           1.16.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
- * Author:            TBmedia.pl
+ * Author:            Brunon Bielecki (brunonbielecki@gmail.com)
+ * Author URI:        https://github.com/brunonbielecki
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       booth-plan
@@ -26,7 +27,7 @@ if ( defined( 'BOOTH_PLAN_VERSION' ) ) {
 	return;
 }
 
-define( 'BOOTH_PLAN_VERSION', '1.16.0' );
+define( 'BOOTH_PLAN_VERSION', '1.16.1' );
 define( 'BOOTH_PLAN_FILE', __FILE__ );
 define( 'BOOTH_PLAN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BOOTH_PLAN_URL', plugin_dir_url( __FILE__ ) );
