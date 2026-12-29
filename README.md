@@ -1,6 +1,6 @@
-# Booth Plan
+# Booth Plan – interactive exhibitor map for events
 
-A free WordPress plugin for interactive exhibition floor plans: trade shows, fairs and festivals.
+**Create your own booth plan for trade fairs, exhibitions and other events.** Plan the stands for your exhibitors, add your own hall drawing, set real booth sizes to scale and see it all in 3D. Have fun!
 
 ![Floor plan with exhibitor list](screenshots/floor-plan.png)
 
@@ -30,6 +30,12 @@ Requires WordPress 5.8+ and PHP 7.4+.
 ## Status
 
 Version 1.15.0 is the first public release. It has been checked in a test environment, not yet on a live WordPress site, so try it on a staging site first. Bug reports are welcome in Issues.
+
+## Support
+
+Booth Plan is free. If it helps your event, you can support its development:
+
+[Donate via PayPal](https://paypal.me/BrunonBielecki)
 
 ## License
 
