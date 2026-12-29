@@ -1,5 +1,5 @@
 === Expo Floor Plan ===
-Contributors: brunonbielecki
+Contributors: bbibbi
 Tags: floor plan, booth, exhibition, trade show, event
 Requires at least: 5.8
 Tested up to: 7.2
