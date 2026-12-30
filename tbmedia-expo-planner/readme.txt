@@ -1,4 +1,4 @@
-=== Expo Floor Plan ===
+=== TBmedia Expo Planner ===
 Contributors: bbibbi
 Tags: floor plan, booth, exhibition, trade show, event
 Requires at least: 5.8

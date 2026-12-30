@@ -1,4 +1,4 @@
-# Expo Floor Plan – interactive trade show map for WordPress
+# TBmedia Expo Planner – interactive trade show map for WordPress
 
 **[▶ Try it in your browser, no install / Wypróbuj bez instalacji](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/brunonbielecki/expo-floor-plan/main/demo/blueprint.json)**
 
@@ -36,7 +36,7 @@
 
 ## Install
 
-1. Download `expo-floor-plan.zip` from [Releases](https://github.com/brunonbielecki/expo-floor-plan/releases).
+1. Download `tbmedia-expo-planner.zip` from [Releases](https://github.com/brunonbielecki/expo-floor-plan/releases).
 2. In WordPress, go to **Plugins > Add New > Upload Plugin** and activate it.
 3. Open **Hall plans**, add a plan and publish it.
 4. Paste `[booth_plan id="12"]` on any page (use your plan's ID).
@@ -49,7 +49,7 @@ Version 1.0.1 has been checked in a test environment, not yet on a live WordPres
 
 ## Support
 
-Expo Floor Plan is free. If it helps your event, you can support its development:
+TBmedia Expo Planner is free. If it helps your event, you can support its development:
 
 [Donate via PayPal](https://paypal.me/BrunonBielecki)
 

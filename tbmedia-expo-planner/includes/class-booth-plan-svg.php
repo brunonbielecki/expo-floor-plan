@@ -137,7 +137,7 @@ class BoothPlan_Svg {
 		}
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 		if ( false === $clean || false === file_put_contents( $tmp, $clean ) ) {
-			$file['error'] = __( 'This SVG file cannot be checked safely (damaged, too large or unusual). Save it again as a plain SVG, or use PNG or JPG.', 'expo-floor-plan' );
+			$file['error'] = __( 'This SVG file cannot be checked safely (damaged, too large or unusual). Save it again as a plain SVG, or use PNG or JPG.', 'tbmedia-expo-planner' );
 			return $file;
 		}
 		$file['size'] = strlen( $clean );
