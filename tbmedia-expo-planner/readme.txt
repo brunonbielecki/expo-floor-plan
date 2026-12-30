@@ -1,5 +1,5 @@
 === TBmedia Expo Planner ===
-Contributors: bbibbi
+Contributors: brunonbielecki
 Tags: floor plan, booth, exhibition, trade show, event
 Requires at least: 5.8
 Tested up to: 7.2
