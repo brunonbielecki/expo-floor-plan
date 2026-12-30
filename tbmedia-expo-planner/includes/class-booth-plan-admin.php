@@ -693,6 +693,7 @@ class BoothPlan_Admin {
 				}
 			}
 			/* translators: 1: taken, 2: all */
+			/* translators: 1: number of taken booths, 2: number of all booths. */
 			echo esc_html( sprintf( __( '%1$d of %2$d taken', 'tbmedia-expo-planner' ), $taken, $total ) );
 		} elseif ( 'bplan_code' === $col ) {
 			echo '<input type="text" readonly class="bplan-col-code" value="' . esc_attr( '[booth_plan id="' . (int) $post_id . '"]' ) . '" onfocus="this.select()" style="width:100%;max-width:230px;font-family:monospace">';

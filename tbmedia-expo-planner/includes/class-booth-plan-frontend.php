@@ -254,6 +254,7 @@ class BoothPlan_Frontend {
 			}
 
 			$label = trim(
+				/* translators: %s: booth number. */
 				( '' !== $b['num'] ? sprintf( __( 'Booth %s', 'tbmedia-expo-planner' ), $b['num'] ) : __( 'Booth', 'tbmedia-expo-planner' ) )
 				. ( '' !== $b['name'] ? ': ' . $b['name'] : ', ' . __( 'free', 'tbmedia-expo-planner' ) )
 				. ( $b['zone'] && '' !== $zones[ $b['zone'] ]['name'] ? ', ' . $zones[ $b['zone'] ]['name'] : '' )
@@ -351,6 +352,7 @@ class BoothPlan_Frontend {
 
 		$o .= '<div class="bplan-map">';
 		$o .= '<div class="bplan-stage">';
+		/* translators: %s: hall plan name. */
 		$o .= '<svg class="bplan-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="' . implode( ' ', array_map( $f, $vb ) ) . '" preserveAspectRatio="xMidYMid meet" style="aspect-ratio:' . $f( $vb[2] ) . '/' . $f( $vb[3] ) . '" role="group" aria-label="' . esc_attr( sprintf( __( 'Hall plan: %s', 'tbmedia-expo-planner' ), $title ) ) . '">';
 
 		$bt    = $data['bgt'] ? $data['bgt'] : array( 'x' => 0, 'y' => 0, 'w' => $W, 'h' => $H );
@@ -411,6 +413,7 @@ class BoothPlan_Frontend {
 
 			$o .= '<div class="bplan-list">';
 			$o .= '<div class="bplan-list__head">';
+			/* translators: %d: number of exhibitors. */
 			$o .= '<h3 class="bplan-list__title">' . esc_html( sprintf( __( 'Exhibitors (%d)', 'tbmedia-expo-planner' ), count( $listed ) ) ) . '</h3>';
 			$o .= '<label class="bplan-search"><span class="bplan-sr">' . esc_html__( 'Search exhibitor, booth number or zone', 'tbmedia-expo-planner' ) . '</span>';
 			$o .= '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
